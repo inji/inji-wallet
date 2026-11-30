@@ -18,6 +18,7 @@
     "VC_STATUS_CHANGED": {
       "VALID": "Tapos na ang pag-check ng status. Ang status ng {{idType}} ay Valid.",
       "REVOKED": "Tapos na ang pag-check ng status. Ang status ng {{idType}} ay Binawi.",
+      "SUSPENDED": "Tapos na ang pag-check ng status. Ang status ng {{idType}} ay Sinuspinde.",
       "EXPIRED": "Tapos na ang pag-check ng status. Ang status ng {{idType}} ay Expired.",
       "PENDING": "Tapos na ang pag-check ng status. Ang status ng {{idType}} ay Naka-pending para sa beripikasyon."
     },
@@ -93,6 +94,7 @@
     "status": "Katayuan",
     "lastChecked": "Huling Suri",
     "revoked": "Binawi",
+    "suspended": "Sinuspinde",
     "valid": "Napatunayan",
     "pending": "Nakabinbin",
     "expired": "Nag-expire na",
@@ -224,6 +226,7 @@
     "reverifiedSuccessfully": {
       "VALID": "Matagumpay ang pag-check ng status. Ang status ng iyong {{vcType}} ay Valid.",
       "REVOKED": "Matagumpay ang pag-check ng status. Ang status ng iyong {{vcType}} ay Binawi.",
+      "SUSPENDED": "Matagumpay ang pag-check ng status. Ang status ng iyong {{vcType}} ay Sinuspinde.",
       "PENDING": "Matagumpay ang pag-check ng status. Ang status ng iyong {{vcType}} ay Naka-pending para sa beripikasyon.",
       "EXPIRED": "Matagumpay ang pag-check ng status. Ang status ng iyong {{vcType}} ay Expired."
     },
@@ -684,6 +687,7 @@
     "success": "Matagumpay na na-verify ang {{vcDetails}} at magagamit na ngayon para sa pag-activate.",
     "error": "Paumanhin, hindi namin ma-verify ang {{vcDetails}} ngayon. Subukang muli mamaya. Hanggang sa panahong iyon, hindi mo maa-activate o maibabahagi ang iyong card.",
     "revoked": "Ang {{vcDetails}} ay binawi na ng issuer at hindi na ito valid. Mangyaring makipag-ugnayan sa issuer para sa karagdagang impormasyon.",
+    "suspended": "Ang {{vcDetails}} ay pansamantalang sinuspinde ng issuer. Mangyaring makipag-ugnayan sa issuer para sa karagdagang impormasyon.",
     "expired": "Ang {{vcDetails}} ay expired na at hindi na ito valid. Mangyaring makipag-ugnayan sa issuer para sa karagdagang impormasyon."
   },
   "ViewVcModal": {
@@ -703,9 +707,13 @@
         "title": "Nag-expire",
         "description": "Ang card ay hindi na wasto dahil natapos na ang validity period nito."
       },
+      "suspended": {
+        "title": "Sinuspinde",
+        "description": "Ang card ay pansamantalang sinuspinde ng issuer. Maaari pa rin itong ibahagi, ngunit hindi maa-access ang mga serbisyo ng verifier gamit ang card na ito."
+      },
       "revoked": {
         "title": "Binawi",
-        "description": "Ang card ay binawi ng issuer at hindi maaaring gamitin o ibahagi."
+        "description": "Ang card ay permanenteng binawi ng issuer. Maaari pa rin itong ibahagi, ngunit hindi maa-access ang mga serbisyo ng verifier gamit ang card na ito."
       }
     }
   },
@@ -1488,7 +1496,7 @@
       "retentionDescription": "Sinabi ng verifier na magtatabi ito ng kopya ng mga detalyeng ito pagkatapos mong ibahagi.",
       "noMatch": "Walang card sa iyong wallet na may mga detalyeng hinihingi para sa dokumentong ito. Maaari mong tanggihan ang request na ito.",
       "notOnCard": "Wala sa iyong card, kaya hindi ito maibabahagi",
-      "revokedCard": "Sinuspinde o binawi ng issuer ang card na ito, kaya hindi ito maibabahagi.",
+      "revokedCard": "Ang card ay permanenteng binawi ng issuer. Maaari pa rin itong ibahagi, ngunit hindi maa-access ang mga serbisyo ng verifier gamit ang card na ito.",
       "expires": "Matatapos ang session sa loob ng",
       "expiring": "Natatapos ang session…",
       "prepareError": "Hindi namin naihanda ang mga napiling detalye. Walang naipadala. Subukang muli o tanggihan.",

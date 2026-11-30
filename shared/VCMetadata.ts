@@ -33,6 +33,7 @@ export class VCMetadata {
   format: string = '';
   isExpired: boolean = false;
   isRevoked: RevocationStatusType = RevocationStatus.FALSE;
+  isSuspended = false;
 
   downloadKeyType: string = '';
   credentialType: string = '';
@@ -53,6 +54,7 @@ export class VCMetadata {
     downloadKeyType = '',
     isExpired = false,
     isRevoked = RevocationStatus.FALSE,
+    isSuspended = false,
     credentialType = '',
     issuerHost = '',
     lastKnownStatusTimestamp = '',
@@ -70,6 +72,7 @@ export class VCMetadata {
     this.downloadKeyType = downloadKeyType;
     this.isExpired = isExpired;
     this.isRevoked = isRevoked;
+    this.isSuspended = isSuspended;
     this.credentialType = credentialType;
     this.issuerHost = issuerHost;
     this.lastKnownStatusTimestamp = lastKnownStatusTimestamp;
@@ -89,6 +92,7 @@ export class VCMetadata {
       isVerified: vc.isVerified,
       isExpired: vc.isExpired,
       isRevoked: vc.isRevoked,
+      isSuspended: vc.isSuspended,
       mosipIndividualId: vc.mosipIndividualId
         ? vc.mosipIndividualId
         : vc.vcMetadata
@@ -123,9 +127,9 @@ export class VCMetadata {
   // Used for mmkv storage purposes and as a key for components and vc maps
   // Update VC_ITEM_STORE_KEY_REGEX in case of changes in vckey
   getVcKey(): string {
-      return this.timestamp !== ''
-        ? `${VC_KEY_PREFIX}_${this.timestamp}_${this.id}`
-        : `${VC_KEY_PREFIX}_${this.id}`;
+    return this.timestamp !== ''
+      ? `${VC_KEY_PREFIX}_${this.timestamp}_${this.id}`
+      : `${VC_KEY_PREFIX}_${this.id}`;
   }
 
   equals(other: VCMetadata): boolean {
@@ -170,6 +174,7 @@ export const getVCMetadata = (context: object, keyType: string) => {
     isVerified: context.vcMetadata.isVerified ?? false,
     isExpired: context.vcMetadata.isExpired ?? false,
     isRevoked: context.vcMetadata.isRevoked ?? RevocationStatus.FALSE,
+    isSuspended: context.vcMetadata.isSuspended ?? false,
     lastKnownStatusTimestamp: context.vcMetadata.lastKnownStatusTimestamp ?? '',
     mosipIndividualId: getMosipIndividualId(
       context['verifiableCredential'] as VerifiableCredential,

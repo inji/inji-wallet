@@ -49,6 +49,7 @@ export const IssuersActions = (model: any) => {
           isVerified: true,
           isExpired: event.data.verificationErrorCode == EXPIRED_VC_ERROR_CODE,
           isRevoked: event.data.isRevoked,
+          isSuspended: event.data.isSuspended ?? false,
           lastKnownStatusTimestamp: new Date().toISOString(),
         }),
     }),
@@ -59,6 +60,7 @@ export const IssuersActions = (model: any) => {
           isVerified: false,
           isExpired: false,
           isRevoked: RevocationStatus.FALSE,
+          isSuspended: false,
         }),
     }),
     setIssuers: model.assign({

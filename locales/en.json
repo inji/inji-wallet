@@ -18,6 +18,7 @@
     "VC_STATUS_CHANGED": {
       "VALID": "Status check completed. The status of {{idType}} is Valid.",
       "REVOKED": "Status check completed. The status of {{idType}} is Revoked.",
+      "SUSPENDED": "Status check completed. The status of {{idType}} is Suspended.",
       "EXPIRED": "Status check completed. The status of {{idType}} is Expired.",
       "PENDING": "Status check completed. The status of {{idType}} is Pending Verification."
     },
@@ -94,6 +95,7 @@
     "lastChecked": "Last Checked",
     "valid": "Valid",
     "revoked": "Revoked",
+    "suspended": "Suspended",
     "pending": "Pending",
     "expired": "Expired",
     "photo": "Photo",
@@ -226,6 +228,7 @@
     "reverifiedSuccessfully": {
       "VALID": "Status check successful. The status of your {{vcType}} is Valid.",
       "REVOKED": "Status check successful. The status of your {{vcType}} is Revoked.",
+      "SUSPENDED": "Status check successful. The status of your {{vcType}} is Suspended.",
       "PENDING": "Status check successful. The status of your {{vcType}} is Pending Verification.",
       "EXPIRED": "Status check successful. The status of your {{vcType}} is Expired."
     },
@@ -698,6 +701,7 @@
     "success": "{{vcDetails}} is verified successfully and now available for activation.",
     "error": "Sorry, we are unable to verify the {{vcDetails}} right now. Please try again later. Until then, you won't be able to activate or share your card.",
     "revoked": "{{vcDetails}} has been revoked by the issuer and is no longer valid. Please contact the issuer for more information.",
+    "suspended": "{{vcDetails}} has been temporarily suspended by the issuer. Please contact the issuer for more information.",
     "expired": "{{vcDetails}} has expired and is no longer valid. Please contact the issuer for more information."
   },
   "ViewVcModal": {
@@ -717,9 +721,13 @@
         "title": "Expired",
         "description": "The card is no longer valid because its validity period has ended."
       },
+      "suspended": {
+        "title": "Suspended",
+        "description": "The card has been temporarily suspended by the issuer. It can still be shared, but services from the verifier cannot be accessed using this card."
+      },
       "revoked": {
         "title": "Revoked",
-        "description": "The card has been revoked by the issuer and cannot be used or shared."
+        "description": "The card has been permanently revoked by the issuer. It can still be shared, but services from the verifier cannot be accessed using this card."
       }
     }
   },
@@ -1522,7 +1530,7 @@
       "retentionDescription": "The verifier said it will keep a copy of these details after you share them.",
       "noMatch": "No card in your wallet has the details requested for this document. You can decline this request.",
       "notOnCard": "Not on your card, so they won't be shared",
-      "revokedCard": "The issuer has suspended or revoked this card, so it can't be shared.",
+      "revokedCard": "The card has been permanently revoked by the issuer. It can still be shared, but services from the verifier cannot be accessed using this card.",
       "expires": "Session ends in",
       "expiring": "Session ending…",
       "prepareError": "We couldn't prepare the selected details. Nothing has been sent. Try again or decline.",

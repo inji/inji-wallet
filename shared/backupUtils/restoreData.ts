@@ -169,6 +169,7 @@ async function processAndStoreVCs(
       );
       const isVerified = verificationResult.isVerified;
       const isRevoked = verificationResult.isRevoked ?? RevocationStatus.FALSE;
+      const isSuspended = verificationResult.isSuspended ?? false;
       const isExpired =
         verificationResult.verificationErrorCode === EXPIRED_VC_ERROR_CODE;
       vcData.vcMetadata.timestamp = timestamp;
@@ -183,6 +184,7 @@ async function processAndStoreVCs(
           myVcMetadata.timestamp = timestamp;
           myVcMetadata.isVerified = isVerified;
           myVcMetadata.isRevoked = isRevoked;
+          myVcMetadata.isSuspended = isSuspended;
           myVcMetadata.isExpired = isExpired;
           myVcMetadata.lastKnownStatusTimestamp = new Date().toISOString();
         }

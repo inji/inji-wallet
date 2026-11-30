@@ -176,7 +176,8 @@ it lacks are shown as "not on your card" and never sent.
 
 **B2. Expired and revoked cards.** Expired cards can be shared with a warning naming the expiry
 date (the reader sees the MSO validity anyway). Cards marked revoked by the status list check
-cannot be selected or shared. Suspension and not-yet-valid cards are not handled separately.
+can also be selected and shared, with a notice that the verifier's services cannot be accessed
+with the card; the verifier decides. Suspension and not-yet-valid cards are not handled separately.
 
 **B3. Selection.** One card is preselected per requested document: a valid card before an
 expired one, then the card holding the most requested elements, then wallet order. Every
@@ -189,8 +190,8 @@ opens the issuer list. Answering a subset with
 `documentErrors` is a possible later change.
 
 **B5. Only approved elements leave the phone.** Just before sending, the wallet reads its stored
-cards again and re-matches the request, so a card that is no longer stored, or is now marked
-revoked, is not sent. This uses the stored status; it does not run a new revocation check.
+cards again and re-matches the request, so a card that is no longer stored is not sent. Card
+status does not block sending, and no new revocation check is run.
 
 **B6. Consent per request.** Every request, including further requests in the same session,
 needs its own approval.
