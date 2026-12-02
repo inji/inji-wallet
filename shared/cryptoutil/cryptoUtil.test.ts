@@ -356,6 +356,24 @@ describe('cryptoUtil', () => {
       );
       expect(typeof result).toBe('string');
     });
+
+    it('signs with the given keystore alias', async () => {
+      RNSecureKeystoreModule.signBytes.mockResolvedValue(
+        'bW9ja0RlckJhc2U2NFNpZw==',
+      );
+
+      await createSignatureECR1(
+        '',
+        new TextEncoder().encode('payload'),
+        'device-key-alias',
+      );
+
+      expect(RNSecureKeystoreModule.signBytes).toHaveBeenCalledWith(
+        'ES256',
+        'device-key-alias',
+        expect.any(String),
+      );
+    });
   });
 
   describe('createSignatureECK1', () => {
