@@ -15,17 +15,6 @@ export function hasAppAttestModule(): boolean {
   return isIOS() && !!appAttestModule();
 }
 
-export async function isAppAttestSupported(): Promise<boolean> {
-  if (!hasAppAttestModule()) {
-    return false;
-  }
-  try {
-    return await appAttestModule().isSupported();
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Attests the App Attest key (creating it on first use) for the given challenge.
  * Native side hashes the challenge: clientDataHash = SHA-256(UTF-8(challenge)).
