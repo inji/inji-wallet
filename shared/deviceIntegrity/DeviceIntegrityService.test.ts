@@ -8,6 +8,14 @@ import {
 import {NativeModules} from 'react-native';
 
 let mockPlatform: 'android' | 'ios' = 'android';
+// The real signing path, replacing the global cryptoUtil and base64 stubs: the tests verify the proof signatures
+jest.mock('../cryptoutil/cryptoUtil', () =>
+  jest.requireActual('../cryptoutil/cryptoUtil'),
+);
+jest.mock('react-native-base64', () => ({
+  encode: (input: string) => Buffer.from(input, 'binary').toString('base64'),
+  decode: (input: string) => Buffer.from(input, 'base64').toString('binary'),
+}));
 jest.mock('../constants', () => ({
   ...jest.requireActual('../constants'),
   isAndroid: () => mockPlatform === 'android',
@@ -20,8 +28,7 @@ import {
   ensureRegistered,
   forgetRegistration,
   integrityNonce,
-  isDeviceAttestationSupported,
-} from './DeviceAttestationService';
+} from './DeviceIntegrityService';
 
 const MIMOTO = 'https://api.example.net/v1/mimoto';
 const TOKEN_ENDPOINT = `${MIMOTO}/v2/get-token/issuerX`;
@@ -30,7 +37,7 @@ const b64url = (buf: Buffer) => buf.toString('base64url');
 const sha256b64url = (input: string) =>
   b64url(createHash('sha256').update(input, 'utf8').digest());
 
-describe('DeviceAttestationService', () => {
+describe('DeviceIntegrityService', () => {
   const {publicKey, privateKey} = generateKeyPairSync('ec', {
     namedCurve: 'P-256',
   });
@@ -59,8 +66,8 @@ describe('DeviceAttestationService', () => {
     ];
     requestIntegrityToken = jest.fn().mockResolvedValue('integrity-token');
     (NativeModules as any).RNPlayIntegrityModule = {requestIntegrityToken};
-    (NativeModules as any).RNSecureKeystoreModule = {
-      ...(NativeModules as any).RNSecureKeystoreModule,
+    // Updated in place: cryptoUtil keeps the module object it saw at import
+    Object.assign((NativeModules as any).RNSecureKeystoreModule, {
       retrieveKey: jest.fn(async () => {
         if (!keystoreHasKey) {
           throw new Error('key not found');
@@ -82,7 +89,7 @@ describe('DeviceAttestationService', () => {
         stored.set(key, value);
         return 'success';
       }),
-    };
+    });
     fetchMock = jest.fn(async (url: string) => {
       if (url.endsWith('/device/nonce')) {
         return {
@@ -124,7 +131,7 @@ describe('DeviceAttestationService', () => {
 
     expect(
       NativeModules.RNSecureKeystoreModule.generateKeyPair,
-    ).toHaveBeenCalledWith('ES256', 'inji-device-attestation-es256', false, 0);
+    ).toHaveBeenCalledWith('ES256', 'inji-device-integrity-es256', false, 0);
     expect(requestIntegrityToken).toHaveBeenCalledWith(
       sha256b64url(
         'nonce-1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' + expectedThumbprint,
@@ -153,16 +160,20 @@ describe('DeviceAttestationService', () => {
     expect(requestIntegrityToken).toHaveBeenCalledTimes(1);
   });
 
-  it('registers separately with each mimoto', async () => {
+  it('registers again when the configured device integrity endpoint changes', async () => {
     await ensureRegistered(MIMOTO);
+    // A later build configured with a different device integrity endpoint
     await ensureRegistered('https://other.example.net/v1/mimoto');
 
     expect(registerCalls()).toHaveLength(2);
+    expect(registerCalls()[1][0]).toBe(
+      'https://other.example.net/v1/mimoto/device/register',
+    );
   });
 
   it('registers again after the registration is forgotten', async () => {
     await ensureRegistered(MIMOTO);
-    await forgetRegistration(MIMOTO);
+    await forgetRegistration();
     await ensureRegistered(MIMOTO);
 
     expect(registerCalls()).toHaveLength(2);
@@ -241,12 +252,12 @@ describe('DeviceAttestationService', () => {
     const INTEGRITY_ENDPOINT = 'https://integrity.example.net/v1/mimoto';
 
     // A fresh copy of the service per test, as the once-per-app-run state lives in the module
-    const freshService = (): typeof import('./DeviceAttestationService') => {
-      let service = {} as typeof import('./DeviceAttestationService');
+    const freshService = (): typeof import('./DeviceIntegrityService') => {
+      let service = {} as typeof import('./DeviceIntegrityService');
       jest.isolateModules(() => {
         /* eslint-disable @typescript-eslint/no-var-requires */
         Object.assign(require('react-native').NativeModules, NativeModules);
-        service = require('./DeviceAttestationService');
+        service = require('./DeviceIntegrityService');
         /* eslint-enable @typescript-eslint/no-var-requires */
       });
       return service;
@@ -362,11 +373,6 @@ describe('DeviceAttestationService', () => {
     expect(fetchMock.mock.calls[0][0]).toBe(`${MIMOTO}/device/nonce`);
   });
 
-  it('reports unsupported when the Play Integrity module is missing', () => {
-    expect(isDeviceAttestationSupported()).toBe(true);
-    delete (NativeModules as any).RNPlayIntegrityModule;
-    expect(isDeviceAttestationSupported()).toBe(false);
-  });
   describe('on iOS', () => {
     let attest: jest.Mock;
     let resetKey: jest.Mock;
@@ -387,23 +393,12 @@ describe('DeviceAttestationService', () => {
       jest.restoreAllMocks();
     });
 
-    it('is supported when the App Attest module is present, without Play Integrity', () => {
-      expect(isDeviceAttestationSupported()).toBe(true);
-      delete (NativeModules as any).RNAppAttestModule;
-      expect(isDeviceAttestationSupported()).toBe(false);
-    });
-
     it('registers the keystore Secure Enclave key with an App Attest attestation bound to the nonce and thumbprint', async () => {
       await ensureRegistered(MIMOTO);
 
       expect(
         NativeModules.RNSecureKeystoreModule.generateKeyPair,
-      ).toHaveBeenCalledWith(
-        'ES256',
-        'inji-device-attestation-es256',
-        false,
-        0,
-      );
+      ).toHaveBeenCalledWith('ES256', 'inji-device-integrity-es256', false, 0);
       expect(attest).toHaveBeenCalledWith(
         sha256b64url(
           'nonce-1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' + expectedThumbprint,
@@ -495,7 +490,7 @@ describe('DeviceAttestationService', () => {
         NativeModules.RNSecureKeystoreModule.signBytes,
       ).toHaveBeenCalledWith(
         'ES256',
-        'inji-device-attestation-es256',
+        'inji-device-integrity-es256',
         Buffer.from(`${h}.${p}`, 'utf8').toString('base64'),
       );
     });
