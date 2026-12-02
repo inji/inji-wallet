@@ -22,11 +22,8 @@ jest.mock('../deviceAttestation/DeviceAttestationService', () => {
   return {
     DEVICE_PROOF_HEADER: actual.DEVICE_PROOF_HEADER,
     DEVICE_NOT_REGISTERED: actual.DEVICE_NOT_REGISTERED,
-    deviceIntegrityEndpoint: (tokenEndpoint: string) =>
-      actual.deviceIntegrityEndpoint(
-        tokenEndpoint,
-        mockConfiguredIntegrityEndpoint,
-      ),
+    deviceIntegrityEndpoint: () =>
+      actual.deviceIntegrityEndpoint(mockConfiguredIntegrityEndpoint),
     ensureRegistered: (...args: any[]) => mockEnsureRegistered(...args),
     buildDeviceProof: (...args: any[]) => mockBuildDeviceProof(...args),
     forgetRegistration: (...args: any[]) => mockForgetRegistration(...args),
@@ -215,7 +212,7 @@ describe('sendTokenRequest', () => {
   });
 });
 
-describe('sendTokenRequest through the mimoto get-token proxy', () => {
+describe('sendTokenRequest with device attestation', () => {
   const MIMOTO = 'https://api.example.net/v1/mimoto';
   const PROXY = `${MIMOTO}/v2/get-token/issuerX`;
   const request = {
@@ -357,14 +354,19 @@ describe('sendTokenRequest through the mimoto get-token proxy', () => {
     expect(sentHeaders(0)['X-Inji-Device-Proof']).toBeUndefined();
   });
 
-  it('adds no device proof when calling the authorization server directly', async () => {
+  it('attaches a device proof when calling the authorization server directly too', async () => {
     (global.fetch as jest.Mock).mockResolvedValueOnce(
       fakeResponse({ok: true, body: '{}'}),
     );
 
     await sendTokenRequest({...request});
 
-    expect(mockEnsureRegistered).not.toHaveBeenCalled();
-    expect(sentHeaders(0)['X-Inji-Device-Proof']).toBeUndefined();
+    expect(mockEnsureRegistered).toHaveBeenCalledWith(MIMOTO);
+    expect(mockBuildDeviceProof).toHaveBeenCalledWith(
+      MIMOTO,
+      'https://as.example.com/token',
+      expectedBody,
+    );
+    expect(sentHeaders(0)['X-Inji-Device-Proof']).toBe('device-proof-1');
   });
 });

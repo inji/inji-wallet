@@ -13,12 +13,12 @@ import convertDerToRsFormat from '../cryptoutil/signFormatConverter';
 import {appAttest, hasAppAttestModule, resetAppAttestKey} from './AppAttest';
 
 /**
- * Proves to mimoto that a get-token call comes from a genuine Inji Wallet install.
+ * Proves that a token request comes from a genuine Inji Wallet install.
  *
- * Once per install (and per mimoto), the wallet registers a hardware-backed EC P-256 device key with a
- * platform attestation requested for base64url(SHA-256(nonce + JWK thumbprint)): a Play Integrity verdict
- * on Android, an App Attest attestation on iOS. Every get-token call through mimoto then carries a
- * short-lived JWT signed by that key in the X-Inji-Device-Proof header.
+ * Once per install, the wallet registers a hardware-backed EC P-256 device key with the device integrity endpoint,
+ * using a platform attestation requested for base64url(SHA-256(nonce + JWK thumbprint)): a Play Integrity verdict
+ * on Android, an App Attest attestation on iOS. Every token request then carries a short-lived JWT signed by that
+ * key in the X-Inji-Device-Proof header.
  * The device key lives in RNSecureKeystoreModule: the hardware keystore on Android, the Secure Enclave on iOS.
  * See mimoto docs/WalletDeviceAttestation.md.
  */
@@ -30,7 +30,6 @@ const DEVICE_KEY_ALIAS = 'inji-device-attestation-es256';
 const REGISTRATION_KEY_PREFIX = 'deviceAttestationRegistration:';
 const PROOF_TYPE = 'device-proof+jwt';
 const PROOF_LIFETIME_SECONDS = 60;
-const GET_TOKEN_PATH = /^(.*?)\/(?:v2\/)?get-token\/[^/?#]+/;
 
 type DeviceKey = {
   publicJwk: {kty: string; crv: string; x: string; y: string};
@@ -40,34 +39,14 @@ type DeviceKey = {
 const inFlightRegistrations = new Map<string, Promise<void>>();
 
 /**
- * @returns mimoto's base URL (scheme, host and context path) when the token endpoint is mimoto's
- * get-token proxy, otherwise null
- */
-export function mimotoBaseFromTokenEndpoint(
-  tokenEndpoint: string,
-): string | null {
-  const match = GET_TOKEN_PATH.exec(tokenEndpoint ?? '');
-  return match ? match[1] : null;
-}
-
-/**
  * Where the device key is registered and proof nonces come from: DEVICE_INTEGRITY_ENDPOINT, which must be the
  * service that verifies the proofs.
- * @returns null when no endpoint is configured, or when the token endpoint is not mimoto's get-token proxy,
- * as only those calls carry a proof
+ * @returns null when no endpoint is configured, in which case the wallet sends no device proofs
  */
 export function deviceIntegrityEndpoint(
-  tokenEndpoint: string,
   configuredEndpoint: string | undefined = DEVICE_INTEGRITY_ENDPOINT,
 ): string | null {
-  if (!mimotoBaseFromTokenEndpoint(tokenEndpoint)) {
-    return null;
-  }
-  return trimEndpoint(configuredEndpoint) || null;
-}
-
-function trimEndpoint(endpoint: string | undefined): string {
-  return endpoint?.trim().replace(/\/+$/, '') ?? '';
+  return configuredEndpoint?.trim().replace(/\/+$/, '') || null;
 }
 
 export function isDeviceAttestationSupported(): boolean {
@@ -250,7 +229,7 @@ let backgroundRegistration: Promise<void> | null = null;
 export function registerDeviceInBackground(
   configuredEndpoint: string | undefined = DEVICE_INTEGRITY_ENDPOINT,
 ): Promise<void> {
-  const endpoint = trimEndpoint(configuredEndpoint);
+  const endpoint = deviceIntegrityEndpoint(configuredEndpoint);
   if (!backgroundRegistration && endpoint && isDeviceAttestationSupported()) {
     backgroundRegistration = ensureRegistered(endpoint).catch(error =>
       console.warn('Background device registration failed:', error),
@@ -282,7 +261,7 @@ async function signEs256(signingInput: string): Promise<string> {
 }
 
 /**
- * Builds the device proof for one get-token request. The proof is bound to a fresh nonce from the device integrity
+ * Builds the device proof for one token request. The proof is bound to a fresh nonce from the device integrity
  * endpoint, the request method and URL, and the exact form body, so it cannot be replayed or moved onto another
  * request.
  */
@@ -291,9 +270,6 @@ export async function buildDeviceProof(
   tokenEndpoint: string,
   formBody: string,
 ): Promise<string> {
-  if (!mimotoBaseFromTokenEndpoint(tokenEndpoint)) {
-    throw new Error('Token endpoint is not a mimoto get-token endpoint');
-  }
   const key = await deviceKey();
   const nonce = await fetchNonce(integrityEndpoint);
   const iat = Math.floor(Date.now() / 1000);
