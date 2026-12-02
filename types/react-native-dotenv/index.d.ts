@@ -55,4 +55,10 @@ declare module 'react-native-dotenv' {
    * Optional; used for wallet device attestation with mimoto.
    */
   export const PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER: string;
+
+  /**
+   * Base URL of the service that registers the wallet device key and issues device proof nonces.
+   * Optional; defaults to the mimoto serving the get-token call.
+   */
+  export const DEVICE_INTEGRITY_ENDPOINT: string;
 }

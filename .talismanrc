@@ -8,11 +8,11 @@ fileignoreconfig:
 - filename: shared/deviceAttestation/AppAttest.ts
   checksum: ec5ce36c504a78686eefb8f802a122ccd4d22f09617df09b72491309521c7942
 - filename: shared/deviceAttestation/DeviceAttestationService.test.ts
-  checksum: 0cc58a9aad8a2d3b14394a5da5614cc8f05b7885be088bc055f7958804043915
+  checksum: 4902526653eeba6e09f171f36fb86cd6a8f63dc61828a271bb485dd95289b829
 - filename: shared/deviceAttestation/DeviceAttestationService.ts
-  checksum: ceb229fee102915ef94b546143657950fee7e1be30b5acf3ab9c572861470290
+  checksum: d9984686b2d5e2b3f47b0403eec3457305a5c5d97351b974ccc9a05a7d790a6e
 - filename: shared/openId4VCI/TokenService.ts
-  checksum: dd5a5580ecabffdd47ad27a0877106b8cafc204482a393b61361f14a53c40a05
+  checksum: 71e7b699dd6b57990c20d676a286aa734c3c014b85ae6164fe00a3f58a299b6b
 
 - filename: components/VC/common/StatusInfoModal.tsx
   checksum: 5db61aa419e0c1c70b067993272da93822917daa55523371fc196022bd7c25a3
@@ -173,7 +173,7 @@ fileignoreconfig:
 - filename: screens/Home/IntroSlidersScreen.tsx
   checksum: 9880724461b194db7651737576ad2fd2db9cf3b4e732747f59be422a7ff4e4a1
 - filename: .env
-  checksum: 4038945f5cb9a409108a80722975def112e010163eb2d581b50cd92da07a536c
+  checksum: d15a304dc38a0a2d72dd1cad8650c7a6e1173bef09357ae6b8d6d73f872a1ae0
 - filename: machines/VCItemMachine/VCItemMachine.typegen.ts
   checksum: 850b5d02636bef9e286fc0fbc4ffffbd38068f332c319302a906496f4bc1c8a1
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemModel.ts

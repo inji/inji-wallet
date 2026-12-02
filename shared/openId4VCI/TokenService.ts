@@ -11,7 +11,7 @@ import {
   ensureRegistered,
   forgetRegistration,
   isDeviceAttestationSupported,
-  mimotoBaseFromTokenEndpoint,
+  deviceIntegrityEndpoint,
 } from '../deviceAttestation/DeviceAttestationService';
 
 function buildTokenFormBody(tokenRequestObject: any): URLSearchParams {
@@ -67,12 +67,12 @@ async function deviceProofHeaders(
   tokenEndpoint: string,
   formBody: string,
 ): Promise<Record<string, string>> {
-  const mimotoBase = mimotoBaseFromTokenEndpoint(tokenEndpoint);
-  if (!mimotoBase || !isDeviceAttestationSupported()) {
+  const endpoint = deviceIntegrityEndpoint(tokenEndpoint);
+  if (!endpoint || !isDeviceAttestationSupported()) {
     return {};
   }
   try {
-    await ensureRegistered(mimotoBase);
+    await ensureRegistered(endpoint);
     return {
       [DEVICE_PROOF_HEADER]: await buildDeviceProof(tokenEndpoint, formBody),
     };
@@ -137,15 +137,15 @@ export async function sendTokenRequest(
   let response = await send(tokenRequestObject.dpopProof);
   let errorText = response.ok ? '' : await response.text();
 
-  const mimotoBase = mimotoBaseFromTokenEndpoint(tokenEndpoint);
+  const integrityEndpoint = deviceIntegrityEndpoint(tokenEndpoint);
   if (
     !response.ok &&
     response.status === 401 &&
-    mimotoBase &&
+    integrityEndpoint &&
     parseError(errorText)?.error === DEVICE_NOT_REGISTERED
   ) {
     // mimoto rejected the request before forwarding it, so the DPoP proof was never used
-    await forgetRegistration(mimotoBase).catch(() => undefined);
+    await forgetRegistration(integrityEndpoint).catch(() => undefined);
     response = await send(tokenRequestObject.dpopProof);
     errorText = response.ok ? '' : await response.text();
   }

@@ -21,7 +21,7 @@ jest.mock('../deviceAttestation/DeviceAttestationService', () => {
   return {
     DEVICE_PROOF_HEADER: actual.DEVICE_PROOF_HEADER,
     DEVICE_NOT_REGISTERED: actual.DEVICE_NOT_REGISTERED,
-    mimotoBaseFromTokenEndpoint: actual.mimotoBaseFromTokenEndpoint,
+    deviceIntegrityEndpoint: actual.deviceIntegrityEndpoint,
     ensureRegistered: (...args: any[]) => mockEnsureRegistered(...args),
     buildDeviceProof: (...args: any[]) => mockBuildDeviceProof(...args),
     forgetRegistration: (...args: any[]) => mockForgetRegistration(...args),
