@@ -16,6 +16,7 @@ jest.mock('../constants', () => ({
 
 import {
   buildDeviceProof,
+  deviceIntegrityEndpoint,
   ensureRegistered,
   forgetRegistration,
   integrityNonce,
@@ -117,6 +118,29 @@ describe('DeviceAttestationService', () => {
       mimotoBaseFromTokenEndpoint('https://as.example.com/oauth/token'),
     ).toBeNull();
     expect(mimotoBaseFromTokenEndpoint('')).toBeNull();
+  });
+
+  it('uses the mimoto serving get-token as the device integrity endpoint when none is configured', () => {
+    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, '')).toBe(MIMOTO);
+    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, undefined)).toBe(MIMOTO);
+  });
+
+  it('uses the configured device integrity endpoint without a trailing slash', () => {
+    // A separate attestation service in front of the same mimoto
+    const configured = 'https://integrity.example.net/v1/mimoto/';
+
+    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, configured)).toBe(
+      'https://integrity.example.net/v1/mimoto',
+    );
+  });
+
+  it('has no device integrity endpoint for token endpoints other than mimoto get-token', () => {
+    expect(
+      deviceIntegrityEndpoint(
+        'https://as.example.com/oauth/token',
+        'https://integrity.example.net',
+      ),
+    ).toBeNull();
   });
 
   it('computes the integrity nonce exactly as mimoto expects', () => {

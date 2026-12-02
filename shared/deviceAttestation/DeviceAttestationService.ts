@@ -3,7 +3,10 @@ import jose from 'node-jose';
 import {Buffer} from 'buffer';
 import base64url from 'base64url';
 import {sha256} from '@noble/hashes/sha256';
-import {PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER} from 'react-native-dotenv';
+import {
+  DEVICE_INTEGRITY_ENDPOINT,
+  PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER,
+} from 'react-native-dotenv';
 import {isAndroid, isIOS} from '../constants';
 import {isHardwareKeystoreExists} from '../cryptoutil/cryptoUtil';
 import convertDerToRsFormat from '../cryptoutil/signFormatConverter';
@@ -53,6 +56,22 @@ export function mimotoBaseFromTokenEndpoint(
 ): string | null {
   const match = GET_TOKEN_PATH.exec(tokenEndpoint ?? '');
   return match ? match[1] : null;
+}
+
+/**
+ * Where the device key is registered and proof nonces come from: DEVICE_INTEGRITY_ENDPOINT when set,
+ * otherwise the mimoto serving this get-token call. It must be the service that verifies the proofs.
+ * @returns null when the token endpoint is not mimoto's get-token proxy, as only those calls carry a proof
+ */
+export function deviceIntegrityEndpoint(
+  tokenEndpoint: string,
+  configuredEndpoint: string | undefined = DEVICE_INTEGRITY_ENDPOINT,
+): string | null {
+  const mimotoBase = mimotoBaseFromTokenEndpoint(tokenEndpoint);
+  if (!mimotoBase) {
+    return null;
+  }
+  return configuredEndpoint?.trim().replace(/\/+$/, '') || mimotoBase;
 }
 
 export function isDeviceAttestationSupported(): boolean {
@@ -106,8 +125,8 @@ async function deviceKey(): Promise<DeviceKey> {
   return {publicJwk: {kty, crv, x, y}, thumbprint};
 }
 
-async function fetchNonce(mimotoBase: string): Promise<string> {
-  const response = await fetch(`${mimotoBase}/device/nonce`, {method: 'GET'});
+async function fetchNonce(endpoint: string): Promise<string> {
+  const response = await fetch(`${endpoint}/device/nonce`, {method: 'GET'});
   if (!response.ok) {
     throw new Error(
       `Device nonce request failed with status ${response.status}`,
@@ -120,12 +139,10 @@ async function fetchNonce(mimotoBase: string): Promise<string> {
   return nonce;
 }
 
-async function registeredThumbprint(
-  mimotoBase: string,
-): Promise<string | null> {
+async function registeredThumbprint(endpoint: string): Promise<string | null> {
   try {
     const data = await NativeModules.RNSecureKeystoreModule.getData(
-      REGISTRATION_KEY_PREFIX + mimotoBase,
+      REGISTRATION_KEY_PREFIX + endpoint,
     );
     // iOS getData returns [privateKey, publicKey] and storeData keeps the value as the public key
     const value = Array.isArray(data) ? (isIOS() ? data[1] : data[0]) : null;
@@ -154,12 +171,12 @@ async function platformAttestation(
   return {platform: 'ANDROID', integrityToken};
 }
 
-async function register(mimotoBase: string, key: DeviceKey) {
-  const nonce = await fetchNonce(mimotoBase);
+async function register(endpoint: string, key: DeviceKey) {
+  const nonce = await fetchNonce(endpoint);
   const {platform, integrityToken} = await platformAttestation(
     integrityNonce(nonce, key.thumbprint),
   );
-  const response = await fetch(`${mimotoBase}/device/register`, {
+  const response = await fetch(`${endpoint}/device/register`, {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({
@@ -180,35 +197,35 @@ async function register(mimotoBase: string, key: DeviceKey) {
     );
   }
   await NativeModules.RNSecureKeystoreModule.storeData(
-    REGISTRATION_KEY_PREFIX + mimotoBase,
+    REGISTRATION_KEY_PREFIX + endpoint,
     key.thumbprint,
   );
 }
 
 /**
- * Registers the device key with this mimoto unless it already is. Concurrent callers share one registration.
+ * Registers the device key with this device integrity endpoint unless it already is. Concurrent callers share one registration.
  */
-export async function ensureRegistered(mimotoBase: string): Promise<void> {
+export async function ensureRegistered(endpoint: string): Promise<void> {
   const key = await deviceKey();
-  if ((await registeredThumbprint(mimotoBase)) === key.thumbprint) {
+  if ((await registeredThumbprint(endpoint)) === key.thumbprint) {
     return;
   }
-  let pending = inFlightRegistrations.get(mimotoBase);
+  let pending = inFlightRegistrations.get(endpoint);
   if (!pending) {
-    pending = register(mimotoBase, key).finally(() =>
-      inFlightRegistrations.delete(mimotoBase),
+    pending = register(endpoint, key).finally(() =>
+      inFlightRegistrations.delete(endpoint),
     );
-    inFlightRegistrations.set(mimotoBase, pending);
+    inFlightRegistrations.set(endpoint, pending);
   }
   await pending;
 }
 
 /**
- * Forgets that this mimoto knows the device key, e.g. after it answers device_not_registered.
+ * Forgets that this device integrity endpoint knows the device key, e.g. after it answers device_not_registered.
  */
-export async function forgetRegistration(mimotoBase: string): Promise<void> {
+export async function forgetRegistration(endpoint: string): Promise<void> {
   await NativeModules.RNSecureKeystoreModule.storeData(
-    REGISTRATION_KEY_PREFIX + mimotoBase,
+    REGISTRATION_KEY_PREFIX + endpoint,
     '',
   );
 }
@@ -234,12 +251,12 @@ export async function buildDeviceProof(
   tokenEndpoint: string,
   formBody: string,
 ): Promise<string> {
-  const mimotoBase = mimotoBaseFromTokenEndpoint(tokenEndpoint);
-  if (!mimotoBase) {
+  const endpoint = deviceIntegrityEndpoint(tokenEndpoint);
+  if (!endpoint) {
     throw new Error('Token endpoint is not a mimoto get-token endpoint');
   }
   const key = await deviceKey();
-  const nonce = await fetchNonce(mimotoBase);
+  const nonce = await fetchNonce(endpoint);
   const iat = Math.floor(Date.now() / 1000);
   const header = {alg: 'ES256', typ: PROOF_TYPE, kid: key.thumbprint};
   const claims = {
