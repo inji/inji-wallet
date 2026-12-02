@@ -135,8 +135,8 @@ async function registeredThumbprint(endpoint: string): Promise<string | null> {
     const data = await NativeModules.RNSecureKeystoreModule.getData(
       REGISTRATION_KEY_PREFIX + endpoint,
     );
-    // iOS getData returns [privateKey, publicKey] and storeData keeps the value as the public key
-    const value = Array.isArray(data) ? (isIOS() ? data[1] : data[0]) : null;
+    // getData returns [privateKey, publicKey] on both platforms and storeData keeps the value as the public key
+    const value = Array.isArray(data) ? data[1] : null;
     return value ? value : null;
   } catch {
     return null;
