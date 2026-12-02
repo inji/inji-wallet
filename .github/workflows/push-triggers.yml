@@ -51,6 +51,12 @@ jobs:
         run: npm install
       - name: Build the project
         run: npm run build
+      - name: Build Slack failure message
+        if: failure()
+        env:
+          MESSAGE: "${{ github.repository }} | ${{ github.workflow }} / ${{ github.job }}: ${{ job.status }} | ref ${{ github.ref_name }} | actor ${{ github.actor }} | commit ${{ github.sha }} | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: |
+          jq -n --arg text "$MESSAGE" '{text: $text}' > "$RUNNER_TEMP/slack-payload.json"
       - name: Notify Slack on failure
         uses: slackapi/slack-github-action@v3
         if: failure()
@@ -58,8 +64,7 @@ jobs:
           webhook: ${{ secrets.SLACK_WEBHOOK_INJI_TEAM }}
           webhook-type: incoming-webhook
           errors: false
-          payload: |
-            text: "${{ github.repository }} | ${{ github.workflow }} / ${{ github.job }}: ${{ job.status }} | ref ${{ github.ref_name }} | actor ${{ github.actor }} | commit ${{ github.sha }} | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          payload-file-path: ${{ runner.temp }}/slack-payload.json
 
 #  sonar-check-on-push:
 #    name: Sonar check
@@ -138,6 +143,12 @@ jobs:
           name: ${{ env.BUILD_ARTIFACT }}
           path: ${{ env.BUILD_ARTIFACT }}.zip
 
+      - name: Build Slack failure message
+        if: failure()
+        env:
+          MESSAGE: "${{ github.repository }} | ${{ github.workflow }} / ${{ github.job }}: ${{ job.status }} | ref ${{ github.ref_name }} | actor ${{ github.actor }} | commit ${{ github.sha }} | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: |
+          jq -n --arg text "$MESSAGE" '{text: $text}' > "$RUNNER_TEMP/slack-payload.json"
       - name: Notify Slack on failure
         uses: slackapi/slack-github-action@v3
         if: failure()
@@ -145,8 +156,7 @@ jobs:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
           webhook-type: incoming-webhook
           errors: false
-          payload: |
-            text: "${{ github.repository }} | ${{ github.workflow }} / ${{ github.job }}: ${{ job.status }} | ref ${{ github.ref_name }} | actor ${{ github.actor }} | commit ${{ github.sha }} | ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          payload-file-path: ${{ runner.temp }}/slack-payload.json
 
   build-docker-uitest-inji-wallet:
     needs: build-uitest-inji-wallet-local
