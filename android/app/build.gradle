@@ -92,6 +92,9 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'org.webkit:android-jsc:+'
 
+// Google Cloud project linked to io.mosip.residentapp in the Play Console, used for Play Integrity
+def residentappPlayIntegrityCloudProjectNumber = "863009818268"
+
 /**
  * Private function to get the list of Native Architectures you want to build.
  * This reads the value from reactNativeArchitectures in your gradle.properties
@@ -127,6 +130,8 @@ android {
                 APP_NAME             : APP_NAME,
                 appAuthRedirectScheme: 'io.mosip.residentapp.inji'
         ]
+        // Google Cloud project linked to the flavor's app for Play Integrity (Play Console > App integrity); blank if not linked
+        resValue "string", "play_integrity_cloud_project_number", ""
     }
 
     splits {
@@ -212,6 +217,7 @@ android {
             versionName defaultConfig.versionName
             dimension "inji"
             resValue "string", "app_name", "Inji"
+            resValue "string", "play_integrity_cloud_project_number", residentappPlayIntegrityCloudProjectNumber
         }
         inji {
             applicationId "io.mosip.inji.wallet"
