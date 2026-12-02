@@ -2,10 +2,9 @@ import {NativeModules} from 'react-native';
 import {isIOS} from '../constants';
 
 /**
- * Thin wrapper over the iOS RNAppAttestModule.
- * - App Attest (Apple's attestation that this is a genuine, unmodified Inji Wallet), the iOS
- *   counterpart of RNPlayIntegrityModule, used once to register the device key with mimoto.
- * - The device key itself: an ES256 key in the Secure Enclave that signs get-token device proofs.
+ * Thin wrapper over the iOS RNAppAttestModule: App Attest (Apple's attestation that this is a genuine,
+ * unmodified Inji Wallet), the iOS counterpart of RNPlayIntegrityModule, used once to register the device
+ * key with mimoto.
  */
 
 export type AppAttestResult = {keyId: string; attestation: string};
@@ -38,17 +37,4 @@ export async function appAttest(challenge: string): Promise<AppAttestResult> {
 
 export async function resetAppAttestKey(): Promise<void> {
   await appAttestModule().resetKey();
-}
-
-/** PEM public key of the Secure Enclave device key, created on first use. */
-export async function deviceKeyPublicPem(alias: string): Promise<string> {
-  return appAttestModule().getOrCreateDeviceKey(alias);
-}
-
-/** Signs base64 data with the device key (ECDSA P-256 / SHA-256); returns a base64 DER signature. */
-export async function signWithDeviceKey(
-  alias: string,
-  dataBase64: string,
-): Promise<string> {
-  return appAttestModule().signWithDeviceKey(alias, dataBase64);
 }

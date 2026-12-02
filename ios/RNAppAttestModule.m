@@ -26,17 +26,4 @@ RCT_EXTERN_METHOD(generateAssertion:(NSString *)keyId
 RCT_EXTERN_METHOD(resetKey:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject)
 
-RCT_EXTERN_METHOD(getOrCreateDeviceKey:(NSString *)alias
-                  resolve:(RCTPromiseResolveBlock)resolve
-                  reject:(RCTPromiseRejectBlock)reject)
-
-RCT_EXTERN_METHOD(signWithDeviceKey:(NSString *)alias
-                  dataBase64:(NSString *)dataBase64
-                  resolve:(RCTPromiseResolveBlock)resolve
-                  reject:(RCTPromiseRejectBlock)reject)
-
-RCT_EXTERN_METHOD(deleteDeviceKey:(NSString *)alias
-                  resolve:(RCTPromiseResolveBlock)resolve
-                  reject:(RCTPromiseRejectBlock)reject)
-
 @end
