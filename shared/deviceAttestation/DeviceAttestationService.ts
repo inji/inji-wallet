@@ -141,6 +141,36 @@ async function registeredThumbprint(endpoint: string): Promise<string | null> {
   }
 }
 
+// Play Integrity codes Google says to retry with exponential backoff (TOO_MANY_REQUESTS, GOOGLE_SERVER_UNAVAILABLE,
+// CLIENT_TRANSIENT_ERROR, INTERNAL_ERROR), and App Attest's serverUnavailable, which Apple says to retry with the same key
+const RETRYABLE_ATTESTATION_ERRORS = new Set([
+  '-8',
+  '-12',
+  '-17',
+  '-100',
+  'SERVER_UNAVAILABLE',
+]);
+const ATTESTATION_RETRY_DELAYS_MS = [1000, 3000];
+
+async function withAttestationRetry<T>(attest: () => Promise<T>): Promise<T> {
+  for (let retry = 0; ; retry++) {
+    try {
+      return await attest();
+    } catch (error) {
+      const code = String((error as {code?: unknown})?.code ?? '');
+      if (
+        !RETRYABLE_ATTESTATION_ERRORS.has(code) ||
+        retry >= ATTESTATION_RETRY_DELAYS_MS.length
+      ) {
+        throw error;
+      }
+      await new Promise(resolve =>
+        setTimeout(resolve, ATTESTATION_RETRY_DELAYS_MS[retry]),
+      );
+    }
+  }
+}
+
 /**
  * The platform attestation for the integrity nonce: a Play Integrity token on Android, a base64
  * App Attest attestation object on iOS (its clientDataHash is SHA-256 of the integrity nonce).
@@ -149,14 +179,17 @@ async function platformAttestation(
   challenge: string,
 ): Promise<{platform: 'ANDROID' | 'IOS'; integrityToken: string}> {
   if (isIOS()) {
-    const {attestation} = await appAttest(challenge);
+    const {attestation} = await withAttestationRetry(() =>
+      appAttest(challenge),
+    );
     return {platform: 'IOS', integrityToken: attestation};
   }
-  const integrityToken =
-    await NativeModules.RNPlayIntegrityModule.requestIntegrityToken(
+  const integrityToken = await withAttestationRetry(() =>
+    NativeModules.RNPlayIntegrityModule.requestIntegrityToken(
       challenge,
       PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER ?? '',
-    );
+    ),
+  );
   return {platform: 'ANDROID', integrityToken};
 }
 
