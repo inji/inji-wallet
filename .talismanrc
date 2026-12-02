@@ -507,7 +507,7 @@ fileignoreconfig:
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemServices.test.ts
   checksum: 0b744e1826ab31f6895e7b22119e9fd305a3a2be0749091e080614decc183267
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemActions.test.ts
-  checksum: 0cb3caf7a50edcd984a257cb44cbfbf0b58aa1bb37d7faf2c2a5a9760ac4df6c
+  checksum: 72d375c678bfee3884d98a06255335664f1ffea56591bd4842ea3e226c86328d
 - filename: screens/Home/IntroSlidersScreen.test.tsx
   checksum: 5bdb81b2a5ac70c8572d412a6af6f006c51f76abb8b0dc8daa30a0911fb5f49f
 - filename: screens/AppController.test.ts

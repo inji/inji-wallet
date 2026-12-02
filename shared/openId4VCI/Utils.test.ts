@@ -522,12 +522,14 @@ describe('openId4VCI Utils', () => {
     it('should include isSuspended', () => {
       const vcMetadata = {
         credentialType: 'mDL',
+        isVerified: true,
         isRevoked: 'FALSE',
-        isSuspended: true,
+        isSuspended: 'TRUE',
         isExpired: false,
       } as any;
       const result = getVcVerificationDetails('success', vcMetadata);
-      expect(result.isSuspended).toBe(true);
+      expect(result.isSuspended).toBe('TRUE');
+      expect(result.isVerified).toBe(true);
       expect(result.isRevoked).toBe('FALSE');
     });
 

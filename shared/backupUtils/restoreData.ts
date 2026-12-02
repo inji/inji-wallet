@@ -7,7 +7,7 @@ import {TelemetryConstants} from '../telemetry/TelemetryConstants';
 import {getErrorEventData, sendErrorEvent} from '../telemetry/TelemetryUtils';
 import {VCMetadata} from '../VCMetadata';
 import {verifyCredentialData} from '../openId4VCI/Utils';
-import {RevocationStatus} from '../vcVerifier/VcVerifier';
+import {StatusCheckState} from '../vcVerifier/VcVerifier';
 
 export async function loadBackupData(
   data: string,
@@ -168,8 +168,9 @@ async function processAndStoreVCs(
         vcData.vcMetadata.format,
       );
       const isVerified = verificationResult.isVerified;
-      const isRevoked = verificationResult.isRevoked ?? RevocationStatus.FALSE;
-      const isSuspended = verificationResult.isSuspended ?? false;
+      const isRevoked = verificationResult.isRevoked ?? StatusCheckState.FALSE;
+      const isSuspended =
+        verificationResult.isSuspended ?? StatusCheckState.FALSE;
       const isExpired =
         verificationResult.verificationErrorCode === EXPIRED_VC_ERROR_CODE;
       vcData.vcMetadata.timestamp = timestamp;

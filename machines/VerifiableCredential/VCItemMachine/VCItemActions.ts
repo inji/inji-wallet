@@ -35,7 +35,8 @@ import {VcMetaEvents} from '../VCMetaMachine/VCMetaMachine';
 import {WalletBindingResponse} from '../VCMetaMachine/vc';
 import {BannerStatusType} from '../../../components/BannerNotification';
 import {VCActivityLog} from '../../../components/ActivityLogEvent';
-import {RevocationStatus} from '../../../shared/vcVerifier/VcVerifier';
+import {StatusCheckState} from '../../../shared/vcVerifier/VcVerifier';
+import {getVcStatus, isStatusUndetermined} from '../../../shared/vcStatus';
 
 export const VCItemActions = model => {
   return {
@@ -45,7 +46,7 @@ export const VCItemActions = model => {
         ...previous,
         isVerified: true,
         isRevoked: event.data.isRevoked,
-        isSuspended: event.data.isSuspended ?? false,
+        isSuspended: event.data.isSuspended,
         isExpired: event.data.verificationErrorCode == EXPIRED_VC_ERROR_CODE,
         lastKnownStatusTimestamp: new Date().toISOString(),
       });
@@ -53,7 +54,7 @@ export const VCItemActions = model => {
       const statusChanged =
         previous.isVerified !== next.isVerified ||
         previous.isRevoked !== next.isRevoked ||
-        Boolean(previous.isSuspended) !== Boolean(next.isSuspended) ||
+        previous.isSuspended !== next.isSuspended ||
         previous.isExpired !== next.isExpired;
       return {
         ...context,
@@ -71,8 +72,8 @@ export const VCItemActions = model => {
         vcMetadata: new VCMetadata({
           ...previous,
           isVerified: false,
-          isRevoked: RevocationStatus.FALSE,
-          isSuspended: false,
+          isRevoked: StatusCheckState.FALSE,
+          isSuspended: StatusCheckState.FALSE,
           isExpired: false,
           lastKnownStatusTimestamp: new Date().toISOString(),
         }),
@@ -99,21 +100,10 @@ export const VCItemActions = model => {
 
     sendReverificationSuccessToVcMeta: send(
       (context: any) => ({
-        type:
-          context.vcMetadata.isRevoked === RevocationStatus.UNDETERMINED
-            ? 'REVERIFY_VC_FAILED'
-            : 'REVERIFY_VC_SUCCESS',
-        statusValue:
-          context.vcMetadata.isRevoked === RevocationStatus.TRUE
-            ? VerificationStatus.REVOKED
-            : context.vcMetadata.isExpired
-            ? VerificationStatus.EXPIRED
-            : context.vcMetadata.isSuspended
-            ? VerificationStatus.SUSPENDED
-            : context.vcMetadata.isVerified &&
-              context.vcMetadata.isRevoked === RevocationStatus.FALSE
-            ? VerificationStatus.VALID
-            : VerificationStatus.PENDING,
+        type: isStatusUndetermined(context.vcMetadata)
+          ? 'REVERIFY_VC_FAILED'
+          : 'REVERIFY_VC_SUCCESS',
+        statusValue: getVcStatus(context.vcMetadata),
         vcKey: context.vcMetadata.getVcKey(),
         vcType: context.vcMetadata.credentialType,
       }),
@@ -140,16 +130,7 @@ export const VCItemActions = model => {
 
     logStatusChangedOnReverification: send(
       (context: any) => {
-        const status =
-          context.vcMetadata.isRevoked === RevocationStatus.TRUE
-            ? VerificationStatus.REVOKED
-            : context.vcMetadata.isExpired
-            ? VerificationStatus.EXPIRED
-            : context.vcMetadata.isSuspended
-            ? VerificationStatus.SUSPENDED
-            : context.vcMetadata.isVerified
-            ? VerificationStatus.VALID
-            : VerificationStatus.PENDING;
+        const status = getVcStatus(context.vcMetadata);
         return ActivityLogEvents.LOG_ACTIVITY(
           VCActivityLog.getLogFromObject({
             _vcKey: context.vcMetadata.getVcKey(),

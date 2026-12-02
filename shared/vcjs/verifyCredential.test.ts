@@ -82,12 +82,12 @@ jest.mock('../vcVerifier/VcVerifier', () => ({
       getCredentialStatus: jest.fn(() => Promise.resolve({})),
     })),
   },
-  RevocationStatus: {
+  StatusCheckState: {
     FALSE: 'FALSE',
     TRUE: 'TRUE',
     UNDETERMINED: 'UNDETERMINED',
   },
-  RevocationStatusType: {},
+  StatusCheckStateType: {},
   CredentialStatusResult: {},
   VerificationSummaryResult: {},
 }));
@@ -137,21 +137,25 @@ describe('shared/vcjs/verifyCredential', () => {
 
   describe('checkIsStatusRevoked', () => {
     it('should return FALSE for null vcStatus', async () => {
+      const {checkIsStatusRevoked} = require('./verifyCredential');
       const result = await checkIsStatusRevoked(null);
       expect(result).toBe('FALSE');
     });
 
     it('should return FALSE for empty vcStatus', async () => {
+      const {checkIsStatusRevoked} = require('./verifyCredential');
       const result = await checkIsStatusRevoked({});
       expect(result).toBe('FALSE');
     });
 
     it('should return FALSE when no revocation key', async () => {
+      const {checkIsStatusRevoked} = require('./verifyCredential');
       const result = await checkIsStatusRevoked({suspension: {isValid: true}});
       expect(result).toBe('FALSE');
     });
 
     it('should return FALSE when revocation isValid is true', async () => {
+      const {checkIsStatusRevoked} = require('./verifyCredential');
       const result = await checkIsStatusRevoked({
         revocation: {isValid: true},
       });
@@ -159,6 +163,7 @@ describe('shared/vcjs/verifyCredential', () => {
     });
 
     it('should return UNDETERMINED when there is an error', async () => {
+      const {checkIsStatusRevoked} = require('./verifyCredential');
       const result = await checkIsStatusRevoked({
         revocation: {
           isValid: false,
@@ -169,55 +174,11 @@ describe('shared/vcjs/verifyCredential', () => {
     });
 
     it('should return TRUE when revoked (isValid false, no error)', async () => {
+      const {checkIsStatusRevoked} = require('./verifyCredential');
       const result = await checkIsStatusRevoked({
         revocation: {isValid: false},
       });
       expect(result).toBe('TRUE');
-    });
-
-    it('should return FALSE when only suspended (suspension is not revocation)', async () => {
-      const result = await checkIsStatusRevoked({
-        suspension: {isValid: false, error: null},
-      });
-      expect(result).toBe('FALSE');
-    });
-
-    it('should return TRUE when both revoked and suspended (revocation wins)', async () => {
-      const result = await checkIsStatusRevoked({
-        revocation: {isValid: false, error: null},
-        suspension: {isValid: false, error: null},
-      });
-      expect(result).toBe('TRUE');
-    });
-
-    it('should return FALSE when revocation and suspension are both valid', async () => {
-      const result = await checkIsStatusRevoked({
-        revocation: {isValid: true, error: null},
-        suspension: {isValid: true, error: null},
-      });
-      expect(result).toBe('FALSE');
-    });
-
-    it('should return UNDETERMINED when the suspension status cannot be read', async () => {
-      const result = await checkIsStatusRevoked({
-        revocation: {isValid: true, error: null},
-        suspension: {
-          isValid: false,
-          error: {code: 'STATUS_LIST_FETCH_FAILED', message: 'fetch failed'},
-        },
-      });
-      expect(result).toBe('UNDETERMINED');
-    });
-
-    it('should return FALSE when suspended even if the revocation status cannot be read', async () => {
-      const result = await checkIsStatusRevoked({
-        revocation: {
-          isValid: false,
-          error: {code: 'STATUS_LIST_FETCH_FAILED', message: 'fetch failed'},
-        },
-        suspension: {isValid: false, error: null},
-      });
-      expect(result).toBe('FALSE');
     });
   });
 
@@ -229,45 +190,35 @@ describe('shared/vcjs/verifyCredential', () => {
     };
 
     it.each([
-      ['no status', {}, false],
+      ['no status', {}, 'FALSE'],
       [
-        'only a valid revocation entry',
-        {revocation: {isValid: true, error: null}},
-        false,
+        'no suspension entry',
+        {revocation: {isValid: false, error: null}},
+        'FALSE',
       ],
       [
         'a valid suspension entry',
         {suspension: {isValid: true, error: null}},
-        false,
-      ],
-      ['a suspended entry', {suspension: {isValid: false, error: null}}, true],
-      [
-        'a suspended entry when revocation cannot be read',
-        {
-          revocation: {isValid: false, error: fetchError},
-          suspension: {isValid: false, error: null},
-        },
-        true,
+        'FALSE',
       ],
       [
-        'revoked and suspended (revocation wins)',
-        {
-          revocation: {isValid: false, error: null},
-          suspension: {isValid: false, error: null},
-        },
-        false,
+        'a suspended entry',
+        {suspension: {isValid: false, error: null}},
+        'TRUE',
       ],
       [
-        'a suspension entry that cannot be read',
+        'an unreadable suspension entry',
         {suspension: {isValid: false, error: fetchError}},
-        false,
+        'UNDETERMINED',
       ],
     ])('returns %s -> %s', (_case, vcStatus, expected) => {
       expect(checkIsStatusSuspended(vcStatus as StatusMap)).toBe(expected);
     });
 
-    it('returns false for a null status', () => {
-      expect(checkIsStatusSuspended(null as unknown as StatusMap)).toBe(false);
+    it('returns FALSE for a null status', () => {
+      expect(checkIsStatusSuspended(null as unknown as StatusMap)).toBe(
+        'FALSE',
+      );
     });
   });
 
@@ -337,19 +288,23 @@ describe('shared/vcjs/verifyCredential', () => {
     });
 
     it.each([
-      ['a SUSPENDED entry', {suspension: {isValid: false, error: null}}, true],
+      [
+        'a SUSPENDED entry',
+        {suspension: {isValid: false, error: null}},
+        'TRUE',
+      ],
       [
         'a 2-bit VALID entry',
         {
           revocation: {isValid: true, error: null},
           suspension: {isValid: true, error: null},
         },
-        false,
+        'FALSE',
       ],
       [
         'an INVALID (revoked) entry',
         {revocation: {isValid: false, error: null}},
-        false,
+        'FALSE',
       ],
       [
         'a status list that cannot be fetched or validated',
@@ -357,7 +312,7 @@ describe('shared/vcjs/verifyCredential', () => {
           revocation: {isValid: false, error: statusListError},
           suspension: {isValid: false, error: statusListError},
         },
-        false,
+        'UNDETERMINED',
       ],
     ])(
       'maps %s to isSuspended %s',
@@ -371,6 +326,20 @@ describe('shared/vcjs/verifyCredential', () => {
         expect(result.isSuspended).toBe(expected);
       },
     );
+
+    it('keeps revocation and suspension separate when only the revocation list cannot be read', async () => {
+      const result = await verifyMdocWith({
+        verificationStatus: true,
+        verificationMessage: '',
+        verificationErrorCode: '',
+        credentialStatus: {
+          revocation: {isValid: false, error: statusListError},
+          suspension: {isValid: false, error: null},
+        },
+      });
+      expect(result.isRevoked).toBe('UNDETERMINED');
+      expect(result.isSuspended).toBe('TRUE');
+    });
 
     it('reports a verification failure without a status when the mDoc fails verification', async () => {
       const result = await verifyMdocWith({

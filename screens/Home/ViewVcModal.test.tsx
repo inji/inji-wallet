@@ -106,7 +106,7 @@ jest.mock('../../shared/vcRenderer/VcRenderer', () => ({
 }));
 
 jest.mock('../../shared/vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {
+  StatusCheckState: {
     TRUE: 'TRUE',
     FALSE: 'FALSE',
     UNDETERMINED: 'UNDETERMINED',
@@ -308,18 +308,18 @@ describe('ViewVcModal', () => {
   it.each([
     [
       'suspended',
-      {isRevoked: 'FALSE', isSuspended: true, isExpired: false},
+      {isRevoked: 'FALSE', isSuspended: 'TRUE', isExpired: false},
       'VcVerificationBanner:suspended',
     ],
     [
       'revoked and suspended',
-      {isRevoked: 'TRUE', isSuspended: true, isExpired: false},
+      {isRevoked: 'TRUE', isSuspended: 'TRUE', isExpired: false},
       'VcVerificationBanner:revoked',
     ],
     [
       'expired and suspended',
-      {isRevoked: 'FALSE', isSuspended: true, isExpired: true},
-      'VcVerificationBanner:expired',
+      {isRevoked: 'FALSE', isSuspended: 'TRUE', isExpired: true},
+      'VcVerificationBanner:suspended',
     ],
   ])('shows the banner message for a %s card', (_case, status, message) => {
     mockBannerNotification.mockClear();
@@ -327,6 +327,7 @@ describe('ViewVcModal', () => {
       showVerificationStatusBanner: true,
       verificationStatus: {
         statusType: 'success',
+        isVerified: true,
         vcType: 'mDL',
         vcNumber: '123',
         ...status,
@@ -336,6 +337,46 @@ describe('ViewVcModal', () => {
     expect(mockBannerNotification).toHaveBeenCalledWith(
       expect.objectContaining({message}),
     );
+  });
+
+  const runReCheckEffect = () => {
+    const {useEffect} = jest.requireMock('react');
+    (useEffect as jest.Mock).mock.calls
+      .map(([effect]) => effect)
+      .filter(effect => String(effect).includes('VERIFY'))
+      .forEach(effect => effect());
+  };
+
+  it.each([
+    ['revocation', {isRevoked: 'UNDETERMINED', isSuspended: 'FALSE'}],
+    ['suspension', {isRevoked: 'FALSE', isSuspended: 'UNDETERMINED'}],
+  ])(
+    're-checks the card when its %s status could not be determined',
+    (_case, status) => {
+      mockVcItemActor.send.mockClear();
+      mockViewVcOverrides = {
+        verifiableCredentialData: {
+          ...defaultViewVcControllerValues.verifiableCredentialData,
+          vcMetadata: {
+            ...defaultViewVcControllerValues.verifiableCredentialData
+              .vcMetadata,
+            ...status,
+          },
+        },
+      };
+      (jest.requireMock('react').useEffect as jest.Mock).mockClear();
+      render(<ViewVcModal {...defaultProps} />);
+      runReCheckEffect();
+      expect(mockVcItemActor.send).toHaveBeenCalledWith({type: 'VERIFY'});
+    },
+  );
+
+  it('does not re-check a card whose status is known', () => {
+    mockVcItemActor.send.mockClear();
+    (jest.requireMock('react').useEffect as jest.Mock).mockClear();
+    render(<ViewVcModal {...defaultProps} />);
+    runReCheckEffect();
+    expect(mockVcItemActor.send).not.toHaveBeenCalledWith({type: 'VERIFY'});
   });
 
   it('should render with verification completed', () => {

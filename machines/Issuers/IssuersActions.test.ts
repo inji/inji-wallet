@@ -104,7 +104,7 @@ jest.mock('../../shared/Utils', () => ({
 }));
 jest.mock('./IssuersMachine', () => ({}));
 jest.mock('../../shared/vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {FALSE: 'false', TRUE: 'true'},
+  StatusCheckState: {FALSE: 'false', TRUE: 'true'},
 }));
 jest.mock('../../shared/commonUtil', () => ({
   logState: jest.fn(),
@@ -280,21 +280,12 @@ describe('IssuersActions', () => {
           data: {
             verificationErrorCode: 'other',
             isRevoked: 'FALSE',
-            isSuspended: true,
+            isSuspended: 'true',
           },
         },
       );
       expect(result.isRevoked).toBe('FALSE');
-      expect(result.isSuspended).toBe(true);
-    });
-
-    it('setVerificationResult sets isSuspended false when the result has none', () => {
-      const asg = actions.setVerificationResult.assignment;
-      const result = asg.vcMetadata(
-        {vcMetadata: {id: '1', isSuspended: true}},
-        {data: {verificationErrorCode: 'other', isRevoked: 'FALSE'}},
-      );
-      expect(result.isSuspended).toBe(false);
+      expect(result.isSuspended).toBe('true');
     });
 
     it('resetVerificationResult creates VCMetadata with isVerified false', () => {
@@ -305,8 +296,10 @@ describe('IssuersActions', () => {
 
     it('resetVerificationResult clears isSuspended', () => {
       const asg = actions.resetVerificationResult.assignment;
-      const result = asg.vcMetadata({vcMetadata: {id: '1', isSuspended: true}});
-      expect(result.isSuspended).toBe(false);
+      const result = asg.vcMetadata({
+        vcMetadata: {id: '1', isSuspended: 'true'},
+      });
+      expect(result.isSuspended).toBe('false');
     });
 
     it('setIssuers extracts from event.data', () => {

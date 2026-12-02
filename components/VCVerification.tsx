@@ -7,7 +7,8 @@ import {Theme} from './ui/styleUtils';
 import {SvgImage} from './ui/svg';
 import {useTranslation} from 'react-i18next';
 import {VCMetadata} from '../shared/VCMetadata';
-import {RevocationStatus} from '../shared/vcVerifier/VcVerifier';
+import {getVcStatus} from '../shared/vcStatus';
+import {VerificationStatus} from '../shared/Utils';
 import {formattedDate} from '../shared/openId4VCI/Utils';
 
 export const VCVerification: React.FC<VCVerificationProps> = ({
@@ -20,23 +21,20 @@ export const VCVerification: React.FC<VCVerificationProps> = ({
   let statusText: string;
   let statusIcon: JSX.Element;
 
-  if (vcMetadata.isVerified) {
-    if (vcMetadata.isRevoked === RevocationStatus.TRUE) {
-      statusText = t('revoked');
-      statusIcon = SvgImage.statusRevokedIcon(12, 12);
-    } else if (vcMetadata.isExpired) {
-      statusText = t('expired');
-      statusIcon = SvgImage.statusExpiredIcon(12, 12);
-    } else if (vcMetadata.isSuspended) {
-      statusText = t('suspended');
-      statusIcon = SvgImage.statusSuspendedIcon(12, 12);
-    } else if (vcMetadata.isRevoked === RevocationStatus.UNDETERMINED) {
-      statusText = t('pending');
-      statusIcon = SvgImage.statusPendingIcon(12, 12);
-    } else {
-      statusText = t('valid');
-      statusIcon = SvgImage.statusValidIcon(12, 12);
-    }
+  const vcStatus = getVcStatus(vcMetadata);
+
+  if (vcStatus === VerificationStatus.REVOKED) {
+    statusText = t('revoked');
+    statusIcon = SvgImage.statusRevokedIcon(12, 12);
+  } else if (vcStatus === VerificationStatus.SUSPENDED) {
+    statusText = t('suspended');
+    statusIcon = SvgImage.statusSuspendedIcon(12, 12);
+  } else if (vcStatus === VerificationStatus.EXPIRED) {
+    statusText = t('expired');
+    statusIcon = SvgImage.statusExpiredIcon(12, 12);
+  } else if (vcStatus === VerificationStatus.VALID) {
+    statusText = t('valid');
+    statusIcon = SvgImage.statusValidIcon(12, 12);
   } else {
     statusText = t('pending');
     statusIcon = SvgImage.statusPendingIcon(12, 12);

@@ -105,7 +105,7 @@ jest.mock('../../../components/ActivityLogEvent', () => ({
   VCActivityLog: {getLogFromObject: jest.fn(obj => obj)},
 }));
 jest.mock('../../../shared/vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {
+  StatusCheckState: {
     FALSE: 'false',
     TRUE: 'true',
     UNDETERMINED: 'undetermined',
@@ -283,37 +283,43 @@ describe('VCItemActions', () => {
           id: 'v1',
           isVerified: true,
           isRevoked: 'false',
-          isSuspended: false,
+          isSuspended: 'false',
           isExpired: false,
         },
       };
       const evt = {
         data: {
           isRevoked: 'false',
-          isSuspended: true,
+          isSuspended: 'true',
           verificationErrorCode: 'none',
         },
       };
       const result = fn(ctx, evt);
-      expect(result.vcMetadata.isSuspended).toBe(true);
+      expect(result.vcMetadata.isSuspended).toBe('true');
       expect(result.vcMetadata.isRevoked).toBe('false');
       expect(result.statusChangedDuringVerification).toBe(true);
     });
 
-    it('sets isSuspended false when the result has no suspension', () => {
+    it('tracks a status change when the suspension is lifted', () => {
       const fn = actions.setIsVerified.assignment;
       const ctx = {
         vcMetadata: {
           id: 'v1',
           isVerified: true,
           isRevoked: 'false',
-          isSuspended: true,
+          isSuspended: 'true',
           isExpired: false,
         },
       };
-      const evt = {data: {isRevoked: 'false', verificationErrorCode: 'none'}};
+      const evt = {
+        data: {
+          isRevoked: 'false',
+          isSuspended: 'false',
+          verificationErrorCode: 'none',
+        },
+      };
       const result = fn(ctx, evt);
-      expect(result.vcMetadata.isSuspended).toBe(false);
+      expect(result.vcMetadata.isSuspended).toBe('false');
       expect(result.statusChangedDuringVerification).toBe(true);
     });
   });
@@ -332,7 +338,7 @@ describe('VCItemActions', () => {
       const result = fn(ctx, {} as any);
       expect(result.vcMetadata.isVerified).toBe(false);
       expect(result.vcMetadata.isRevoked).toBe('false');
-      expect(result.vcMetadata.isSuspended).toBe(false);
+      expect(result.vcMetadata.isSuspended).toBe('false');
       expect(result.vcMetadata.isExpired).toBe(false);
       expect(result.statusChangedDuringVerification).toBe(true);
     });
@@ -814,7 +820,7 @@ describe('VCItemActions', () => {
         vcMetadata: {
           id: 'v1',
           isRevoked: 'false',
-          isSuspended: true,
+          isSuspended: 'true',
           isExpired: false,
           isVerified: true,
           credentialType: 'ct',
@@ -826,14 +832,14 @@ describe('VCItemActions', () => {
       expect(result.statusValue).toBe('SUSPENDED');
     });
 
-    it('returns EXPIRED over SUSPENDED when expired and suspended', () => {
+    it('returns SUSPENDED over EXPIRED when expired and suspended', () => {
       const action = actions.sendReverificationSuccessToVcMeta;
       const evtFn = action.event;
       const ctx = {
         vcMetadata: {
           id: 'v1',
           isRevoked: 'false',
-          isSuspended: true,
+          isSuspended: 'true',
           isExpired: true,
           isVerified: true,
           credentialType: 'ct',
@@ -841,7 +847,26 @@ describe('VCItemActions', () => {
         },
       };
       const result = evtFn(ctx);
-      expect(result.statusValue).toBe('EXPIRED');
+      expect(result.statusValue).toBe('SUSPENDED');
+    });
+
+    it('returns REVERIFY_VC_FAILED when the suspension check failed', () => {
+      const action = actions.sendReverificationSuccessToVcMeta;
+      const evtFn = action.event;
+      const ctx = {
+        vcMetadata: {
+          id: 'v1',
+          isRevoked: 'false',
+          isSuspended: 'undetermined',
+          isExpired: false,
+          isVerified: true,
+          credentialType: 'ct',
+          getVcKey: () => 'vc-key',
+        },
+      };
+      const result = evtFn(ctx);
+      expect(result.type).toBe('REVERIFY_VC_FAILED');
+      expect(result.statusValue).toBe('PENDING');
     });
   });
 
@@ -861,7 +886,7 @@ describe('VCItemActions', () => {
       [
         {
           isRevoked: 'false',
-          isSuspended: true,
+          isSuspended: 'true',
           isExpired: false,
           isVerified: true,
         },

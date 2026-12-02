@@ -9,7 +9,7 @@ import {getMosipIdentifier} from './commonUtil';
 import {VCFormat} from './VCFormat';
 import {isMosipVC, UUID} from './Utils';
 import {getCredentialType} from '../components/VC/common/VCUtils';
-import {RevocationStatus, RevocationStatusType} from './vcVerifier/VcVerifier';
+import {StatusCheckState, StatusCheckStateType} from './vcVerifier/VcVerifier';
 
 const VC_KEY_PREFIX = 'VC';
 const VC_ITEM_STORE_KEY_REGEX = '^VC_[a-zA-Z0-9_-]+$';
@@ -32,8 +32,8 @@ export class VCMetadata {
   mosipIndividualId: string = '';
   format: string = '';
   isExpired: boolean = false;
-  isRevoked: RevocationStatusType = RevocationStatus.FALSE;
-  isSuspended = false;
+  isRevoked: StatusCheckStateType = StatusCheckState.FALSE;
+  isSuspended: StatusCheckStateType = StatusCheckState.FALSE;
 
   downloadKeyType: string = '';
   credentialType: string = '';
@@ -53,8 +53,8 @@ export class VCMetadata {
     format = '',
     downloadKeyType = '',
     isExpired = false,
-    isRevoked = RevocationStatus.FALSE,
-    isSuspended = false,
+    isRevoked = StatusCheckState.FALSE,
+    isSuspended = StatusCheckState.FALSE,
     credentialType = '',
     issuerHost = '',
     lastKnownStatusTimestamp = '',
@@ -173,8 +173,8 @@ export const getVCMetadata = (context: object, keyType: string) => {
     timestamp: context.timestamp ?? '',
     isVerified: context.vcMetadata.isVerified ?? false,
     isExpired: context.vcMetadata.isExpired ?? false,
-    isRevoked: context.vcMetadata.isRevoked ?? RevocationStatus.FALSE,
-    isSuspended: context.vcMetadata.isSuspended ?? false,
+    isRevoked: context.vcMetadata.isRevoked ?? StatusCheckState.FALSE,
+    isSuspended: context.vcMetadata.isSuspended ?? StatusCheckState.FALSE,
     lastKnownStatusTimestamp: context.vcMetadata.lastKnownStatusTimestamp ?? '',
     mosipIndividualId: getMosipIndividualId(
       context['verifiableCredential'] as VerifiableCredential,

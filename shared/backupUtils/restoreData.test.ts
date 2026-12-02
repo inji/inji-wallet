@@ -86,7 +86,7 @@ jest.mock('../openId4VCI/Utils', () => ({
 }));
 
 jest.mock('../vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {
+  StatusCheckState: {
     TRUE: 'TRUE',
     FALSE: 'FALSE',
     UNDETERMINED: 'UNDETERMINED',
@@ -224,7 +224,7 @@ describe('restoreData', () => {
     verifyCredentialData.mockResolvedValueOnce({
       isVerified: true,
       isRevoked: 'FALSE',
-      isSuspended: true,
+      isSuspended: 'TRUE',
       verificationErrorCode: '',
     });
     const mockData = JSON.stringify({
@@ -244,7 +244,7 @@ describe('restoreData', () => {
     const restored = JSON.parse(myVcsCall?.[1] ?? '[]').find(
       (vc: {requestId: string}) => vc.requestId === 'req1',
     );
-    expect(restored).toMatchObject({isRevoked: 'FALSE', isSuspended: true});
+    expect(restored).toMatchObject({isRevoked: 'FALSE', isSuspended: 'TRUE'});
   });
 
   it('should throw on JSON parse error', async () => {

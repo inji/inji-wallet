@@ -5,7 +5,7 @@ import {VCMetadata} from '../shared/VCMetadata';
 import {Display} from './VC/common/VCUtils';
 
 jest.mock('../shared/vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {
+  StatusCheckState: {
     TRUE: 'TRUE',
     FALSE: 'FALSE',
     UNDETERMINED: 'UNDETERMINED',
@@ -124,7 +124,7 @@ describe('VCVerification Component', () => {
     const vcMetadata = new VCMetadata({
       isVerified: true,
       isExpired: false,
-      isSuspended: true,
+      isSuspended: 'TRUE',
     });
 
     const {getByText, toJSON} = render(
@@ -135,19 +135,33 @@ describe('VCVerification Component', () => {
     expect(JSON.stringify(toJSON())).toContain('StatusSuspendedIcon');
   });
 
-  it('should show expired over suspended', () => {
+  it('should show suspended over expired', () => {
     const vcMetadata = new VCMetadata({
       isVerified: true,
       isExpired: true,
-      isSuspended: true,
+      isSuspended: 'TRUE',
     });
 
     const {getByText, queryByText} = render(
       <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
     );
 
-    expect(getByText('expired')).toBeTruthy();
-    expect(queryByText('suspended')).toBeNull();
+    expect(getByText('suspended')).toBeTruthy();
+    expect(queryByText('expired')).toBeNull();
+  });
+
+  it('should show pending when the suspension check failed', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: true,
+      isExpired: false,
+      isSuspended: 'UNDETERMINED',
+    });
+
+    const {getByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('pending')).toBeTruthy();
   });
 
   it('should show revoked over suspended', () => {
@@ -155,7 +169,7 @@ describe('VCVerification Component', () => {
       isVerified: true,
       isExpired: false,
       isRevoked: 'TRUE',
-      isSuspended: true,
+      isSuspended: 'TRUE',
     });
 
     const {getByText, queryByText} = render(
@@ -170,7 +184,7 @@ describe('VCVerification Component', () => {
     const vcMetadata = new VCMetadata({
       isVerified: false,
       isExpired: false,
-      isSuspended: true,
+      isSuspended: 'TRUE',
     });
 
     const {getByText} = render(
