@@ -13,6 +13,7 @@ const mockEnsureRegistered = jest.fn();
 const mockBuildDeviceProof = jest.fn();
 const mockForgetRegistration = jest.fn();
 const mockIsDeviceAttestationSupported = jest.fn();
+let mockConfiguredIntegrityEndpoint = '';
 
 jest.mock('../deviceAttestation/DeviceAttestationService', () => {
   const actual = jest.requireActual(
@@ -21,7 +22,11 @@ jest.mock('../deviceAttestation/DeviceAttestationService', () => {
   return {
     DEVICE_PROOF_HEADER: actual.DEVICE_PROOF_HEADER,
     DEVICE_NOT_REGISTERED: actual.DEVICE_NOT_REGISTERED,
-    deviceIntegrityEndpoint: actual.deviceIntegrityEndpoint,
+    deviceIntegrityEndpoint: (tokenEndpoint: string) =>
+      actual.deviceIntegrityEndpoint(
+        tokenEndpoint,
+        mockConfiguredIntegrityEndpoint,
+      ),
     ensureRegistered: (...args: any[]) => mockEnsureRegistered(...args),
     buildDeviceProof: (...args: any[]) => mockBuildDeviceProof(...args),
     forgetRegistration: (...args: any[]) => mockForgetRegistration(...args),
@@ -228,6 +233,7 @@ describe('sendTokenRequest through the mimoto get-token proxy', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     global.fetch = jest.fn();
+    mockConfiguredIntegrityEndpoint = MIMOTO;
     mockIsDeviceAttestationSupported.mockReturnValue(true);
     mockEnsureRegistered.mockResolvedValue(undefined);
     mockForgetRegistration.mockResolvedValue(undefined);
@@ -243,12 +249,29 @@ describe('sendTokenRequest through the mimoto get-token proxy', () => {
     await sendTokenRequest({...request}, PROXY);
 
     expect(mockEnsureRegistered).toHaveBeenCalledWith(MIMOTO);
-    expect(mockBuildDeviceProof).toHaveBeenCalledWith(PROXY, expectedBody);
+    expect(mockBuildDeviceProof).toHaveBeenCalledWith(
+      MIMOTO,
+      PROXY,
+      expectedBody,
+    );
     expect((global.fetch as jest.Mock).mock.calls[0][1].body).toBe(
       expectedBody,
     );
     expect(sentHeaders(0)['X-Inji-Device-Proof']).toBe('device-proof-1');
     expect(sentHeaders(0).DPoP).toBe('dpop-proof');
+  });
+
+  it('sends no device proof and does not register when no device integrity endpoint is configured', async () => {
+    mockConfiguredIntegrityEndpoint = '';
+    (global.fetch as jest.Mock).mockResolvedValueOnce(
+      fakeResponse({ok: true, body: '{"access_token":"t"}'}),
+    );
+
+    const result = await sendTokenRequest({...request}, PROXY);
+
+    expect(result).toEqual({access_token: 't'});
+    expect(mockEnsureRegistered).not.toHaveBeenCalled();
+    expect(sentHeaders(0)['X-Inji-Device-Proof']).toBeUndefined();
   });
 
   it('re-registers once and retries with a fresh proof when mimoto does not know the device', async () => {

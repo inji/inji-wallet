@@ -74,7 +74,11 @@ async function deviceProofHeaders(
   try {
     await ensureRegistered(endpoint);
     return {
-      [DEVICE_PROOF_HEADER]: await buildDeviceProof(tokenEndpoint, formBody),
+      [DEVICE_PROOF_HEADER]: await buildDeviceProof(
+        endpoint,
+        tokenEndpoint,
+        formBody,
+      ),
     };
   } catch (error) {
     console.warn('Sending token request without a device proof:', error);
