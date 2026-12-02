@@ -289,6 +289,7 @@ dependencies {
     }
     implementation("io.inji:pixelpass-aar:1.0.0-rc.2-SNAPSHOT")
     implementation("io.inji:secure-keystore:1.0.0-rc.2-SNAPSHOT")
+    implementation("com.google.android.play:integrity:1.6.0")
     implementation("io.inji:tuvali:1.0.0-rc.2-SNAPSHOT")
     implementation("io.inji:inji-vci-client-aar:1.0.0-rc.2-SNAPSHOT"){
         changing = true
