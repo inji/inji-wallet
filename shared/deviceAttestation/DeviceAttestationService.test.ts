@@ -77,12 +77,8 @@ describe('DeviceAttestationService', () => {
           'base64',
         ),
       ),
-      // Android returns [value, ...]; iOS returns [privateKey, publicKey] with the value as public key
-      getData: jest.fn(async (key: string) =>
-        mockPlatform === 'ios'
-          ? ['', stored.get(key) ?? '']
-          : [stored.get(key) ?? '', ''],
-      ),
+      // Both platforms return [privateKey, publicKey], with the stored value as the public key
+      getData: jest.fn(async (key: string) => ['', stored.get(key) ?? '']),
       storeData: jest.fn(async (key: string, value: string) => {
         stored.set(key, value);
         return 'success';
