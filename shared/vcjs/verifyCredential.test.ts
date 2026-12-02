@@ -209,7 +209,7 @@ describe('shared/vcjs/verifyCredential', () => {
       expect(result).toBe('UNDETERMINED');
     });
 
-    it('should return FALSE when suspended even if the revocation status cannot be read', async () => {
+    it('should return UNDETERMINED when suspended but the revocation status cannot be read', async () => {
       const result = await checkIsStatusRevoked({
         revocation: {
           isValid: false,
@@ -217,7 +217,7 @@ describe('shared/vcjs/verifyCredential', () => {
         },
         suspension: {isValid: false, error: null},
       });
-      expect(result).toBe('FALSE');
+      expect(result).toBe('UNDETERMINED');
     });
   });
 
@@ -247,7 +247,7 @@ describe('shared/vcjs/verifyCredential', () => {
           revocation: {isValid: false, error: fetchError},
           suspension: {isValid: false, error: null},
         },
-        true,
+        false,
       ],
       [
         'revoked and suspended (revocation wins)',
@@ -359,6 +359,14 @@ describe('shared/vcjs/verifyCredential', () => {
         },
         false,
       ],
+      [
+        'a suspended entry whose revocation list cannot be read',
+        {
+          revocation: {isValid: false, error: statusListError},
+          suspension: {isValid: false, error: null},
+        },
+        false,
+      ],
     ])(
       'maps %s to isSuspended %s',
       async (_case, credentialStatus, expected) => {
@@ -371,6 +379,20 @@ describe('shared/vcjs/verifyCredential', () => {
         expect(result.isSuspended).toBe(expected);
       },
     );
+
+    it('keeps Pending when the revocation list cannot be read but suspension is set', async () => {
+      const result = await verifyMdocWith({
+        verificationStatus: true,
+        verificationMessage: '',
+        verificationErrorCode: '',
+        credentialStatus: {
+          revocation: {isValid: false, error: statusListError},
+          suspension: {isValid: false, error: null},
+        },
+      });
+      expect(result.isRevoked).toBe('UNDETERMINED');
+      expect(result.isSuspended).toBe(false);
+    });
 
     it('reports a verification failure without a status when the mDoc fails verification', async () => {
       const result = await verifyMdocWith({

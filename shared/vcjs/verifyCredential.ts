@@ -261,14 +261,6 @@ export async function checkIsStatusRevoked(
     return RevocationStatus.TRUE;
   }
 
-  if (isStatusSet(suspensionStatus)) {
-    if (isIOS()) {
-      handleStatusListVCVerification(suspensionStatus, 'suspended');
-    }
-    console.error(`Credential is suspended`);
-    return RevocationStatus.FALSE;
-  }
-
   const failedStatus = [revocationStatus, suspensionStatus].find(
     isStatusCheckFailed,
   );
@@ -277,6 +269,14 @@ export async function checkIsStatusRevoked(
       `Error fetching credential status. Error: ${failedStatus.error?.code}, Message: ${failedStatus.error?.message}`,
     );
     return RevocationStatus.UNDETERMINED;
+  }
+
+  if (isStatusSet(suspensionStatus)) {
+    if (isIOS()) {
+      handleStatusListVCVerification(suspensionStatus, 'suspended');
+    }
+    console.error(`Credential is suspended`);
+    return RevocationStatus.FALSE;
   }
 
   // Validate the valid statuses statusList VC for iOS
@@ -294,8 +294,11 @@ export function checkIsStatusSuspended(
   vcStatus: Record<string, CredentialStatusResult>,
 ): boolean {
   if (!vcStatus) return false;
+  const revocationStatus = vcStatus['revocation'];
   return (
-    !isStatusSet(vcStatus['revocation']) && isStatusSet(vcStatus['suspension'])
+    !isStatusSet(revocationStatus) &&
+    !isStatusCheckFailed(revocationStatus) &&
+    isStatusSet(vcStatus['suspension'])
   );
 }
 
