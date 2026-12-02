@@ -8,9 +8,9 @@ fileignoreconfig:
 - filename: shared/deviceAttestation/AppAttest.ts
   checksum: ec5ce36c504a78686eefb8f802a122ccd4d22f09617df09b72491309521c7942
 - filename: shared/deviceAttestation/DeviceAttestationService.test.ts
-  checksum: 31f048c4dda92034d6168c1a6b0fd97b12c41055eea7031afa11de6d6b6712fb
+  checksum: 6b7120838a7e0afe7684ce3cd1040e1e9461d0a1d4fcd1a71e1ff20314348ec1
 - filename: shared/deviceAttestation/DeviceAttestationService.ts
-  checksum: e4105cf6db5dbc29ba7d66056ef5f67aca8a401ae6437f3bdebffd9c09a5a157
+  checksum: 45c02acf8293d77c3183d89fecc050c91c85fcc1e0b62a0448ab5e2d3bf5cc65
 - filename: shared/openId4VCI/TokenService.ts
   checksum: 71e7b699dd6b57990c20d676a286aa734c3c014b85ae6164fe00a3f58a299b6b
 
