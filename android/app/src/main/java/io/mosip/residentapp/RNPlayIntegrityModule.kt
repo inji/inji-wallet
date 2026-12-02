@@ -19,12 +19,15 @@ class RNPlayIntegrityModule(reactContext: ReactApplicationContext) :
 
     /**
      * @param nonce web-safe base64 value the verdict is bound to (16 to 500 characters)
-     * @param cloudProjectNumber Google Cloud project linked to the app in Play Console; blank to let Play infer it
+     * @param cloudProjectNumber Google Cloud project linked to the app in Play Console; blank to use this build
+     * flavor's play_integrity_cloud_project_number, and Play infers the project when that is blank too
      */
     @ReactMethod
     fun requestIntegrityToken(nonce: String, cloudProjectNumber: String?, promise: Promise) {
         val builder = IntegrityTokenRequest.builder().setNonce(nonce)
-        cloudProjectNumber?.trim()?.toLongOrNull()?.let { builder.setCloudProjectNumber(it) }
+        val projectNumber = cloudProjectNumber?.trim()?.takeIf { it.isNotEmpty() }
+            ?: reactApplicationContext.getString(R.string.play_integrity_cloud_project_number).trim()
+        projectNumber.toLongOrNull()?.let { builder.setCloudProjectNumber(it) }
 
         IntegrityManagerFactory.create(reactApplicationContext)
             .requestIntegrityToken(builder.build())

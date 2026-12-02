@@ -51,8 +51,8 @@ declare module 'react-native-dotenv' {
   export const LIVENESS_DETECTION: string;
 
   /**
-   * Google Cloud project number linked to the app for Play Integrity (Play Console > App integrity).
-   * Optional; used for wallet device attestation with mimoto.
+   * Optional override of the build flavor's Google Cloud project number for Play Integrity
+   * (play_integrity_cloud_project_number in android/app/build.gradle).
    */
   export const PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER: string;
 

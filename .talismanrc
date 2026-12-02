@@ -173,7 +173,7 @@ fileignoreconfig:
 - filename: screens/Home/IntroSlidersScreen.tsx
   checksum: 9880724461b194db7651737576ad2fd2db9cf3b4e732747f59be422a7ff4e4a1
 - filename: .env
-  checksum: d15a304dc38a0a2d72dd1cad8650c7a6e1173bef09357ae6b8d6d73f872a1ae0
+  checksum: 851d67631cd42521cf85cd996bc285a0f4e83b6404b75c0d282f9472b3eb9198
 - filename: machines/VCItemMachine/VCItemMachine.typegen.ts
   checksum: 850b5d02636bef9e286fc0fbc4ffffbd38068f332c319302a906496f4bc1c8a1
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemModel.ts
