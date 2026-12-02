@@ -120,9 +120,9 @@ describe('DeviceAttestationService', () => {
     expect(mimotoBaseFromTokenEndpoint('')).toBeNull();
   });
 
-  it('uses the mimoto serving get-token as the device integrity endpoint when none is configured', () => {
-    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, '')).toBe(MIMOTO);
-    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, undefined)).toBe(MIMOTO);
+  it('has no device integrity endpoint when none is configured', () => {
+    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, '')).toBeNull();
+    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, undefined)).toBeNull();
   });
 
   it('uses the configured device integrity endpoint without a trailing slash', () => {
@@ -271,7 +271,11 @@ describe('DeviceAttestationService', () => {
     keystoreHasKey = true;
     const body = 'grant_type=authorization_code&code=abc&code_verifier=v';
 
-    const proof = await buildDeviceProof(`${TOKEN_ENDPOINT}?ignored=1`, body);
+    const proof = await buildDeviceProof(
+      MIMOTO,
+      `${TOKEN_ENDPOINT}?ignored=1`,
+      body,
+    );
 
     const [h, p, s] = proof.split('.');
     expect(
@@ -304,15 +308,15 @@ describe('DeviceAttestationService', () => {
       JSON.parse(Buffer.from(proof.split('.')[1], 'base64url').toString())
         .nonce;
 
-    const first = await buildDeviceProof(TOKEN_ENDPOINT, 'a=1');
-    const second = await buildDeviceProof(TOKEN_ENDPOINT, 'a=1');
+    const first = await buildDeviceProof(MIMOTO, TOKEN_ENDPOINT, 'a=1');
+    const second = await buildDeviceProof(MIMOTO, TOKEN_ENDPOINT, 'a=1');
 
     expect(nonceOf(first)).not.toBe(nonceOf(second));
   });
 
   it('refuses to build a proof for a non-mimoto endpoint', async () => {
     await expect(
-      buildDeviceProof('https://as.example.com/token', 'a=1'),
+      buildDeviceProof(MIMOTO, 'https://as.example.com/token', 'a=1'),
     ).rejects.toThrow();
   });
 
@@ -434,7 +438,7 @@ describe('DeviceAttestationService', () => {
     });
 
     it('signs device proofs with the keystore Secure Enclave key', async () => {
-      const proof = await buildDeviceProof(TOKEN_ENDPOINT, 'a=1');
+      const proof = await buildDeviceProof(MIMOTO, TOKEN_ENDPOINT, 'a=1');
 
       const [h, p, sig] = proof.split('.');
       expect(
