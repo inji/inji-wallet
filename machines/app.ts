@@ -41,6 +41,7 @@ import {
   generateKeyPairsAndStoreOrder,
 } from '../shared/cryptoutil/cryptoUtil';
 import getAllConfigurations from '../shared/api';
+import {registerDeviceInBackground} from '../shared/deviceAttestation/DeviceAttestationService';
 
 const DeepLinkIntent = NativeModules.DeepLinkIntent;
 
@@ -290,7 +291,7 @@ export const appMachine = model.createMachine(
             states: {
               checking: {},
               online: {
-                entry: ['forwardToServices'],
+                entry: ['forwardToServices', 'registerDeviceInBackground'],
               },
               offline: {
                 entry: ['forwardToServices'],
@@ -304,6 +305,9 @@ export const appMachine = model.createMachine(
   },
   {
     actions: {
+      registerDeviceInBackground: () => {
+        registerDeviceInBackground();
+      },
       setLinkCode: assign({
         linkCode: (_, event) => {
           if (event.data != '')
