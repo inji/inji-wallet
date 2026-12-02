@@ -51,25 +51,27 @@ export function mimotoBaseFromTokenEndpoint(
 }
 
 /**
- * Where the device key is registered and proof nonces come from: DEVICE_INTEGRITY_ENDPOINT when set,
- * otherwise the mimoto serving this get-token call. It must be the service that verifies the proofs.
- * @returns null when the token endpoint is not mimoto's get-token proxy, as only those calls carry a proof
+ * Where the device key is registered and proof nonces come from: DEVICE_INTEGRITY_ENDPOINT, which must be the
+ * service that verifies the proofs.
+ * @returns null when no endpoint is configured, or when the token endpoint is not mimoto's get-token proxy,
+ * as only those calls carry a proof
  */
 export function deviceIntegrityEndpoint(
   tokenEndpoint: string,
   configuredEndpoint: string | undefined = DEVICE_INTEGRITY_ENDPOINT,
 ): string | null {
-  const mimotoBase = mimotoBaseFromTokenEndpoint(tokenEndpoint);
-  if (!mimotoBase) {
+  if (!mimotoBaseFromTokenEndpoint(tokenEndpoint)) {
     return null;
   }
-  return configuredEndpoint?.trim().replace(/\/+$/, '') || mimotoBase;
+  return trimEndpoint(configuredEndpoint) || null;
+}
+
+function trimEndpoint(endpoint: string | undefined): string {
+  return endpoint?.trim().replace(/\/+$/, '') ?? '';
 }
 
 export function isDeviceAttestationSupported(): boolean {
   if (isIOS()) {
-    // Whether the device supports App Attest is only known asynchronously; registration fails on
-    // devices that do not, and the token request then goes without a proof
     return hasAppAttestModule() && !!NativeModules.RNSecureKeystoreModule;
   }
   return (
@@ -265,19 +267,20 @@ async function signEs256(signingInput: string): Promise<string> {
 }
 
 /**
- * Builds the device proof for one get-token request. The proof is bound to a fresh mimoto nonce, the request
- * method and URL, and the exact form body, so it cannot be replayed or moved onto another request.
+ * Builds the device proof for one get-token request. The proof is bound to a fresh nonce from the device integrity
+ * endpoint, the request method and URL, and the exact form body, so it cannot be replayed or moved onto another
+ * request.
  */
 export async function buildDeviceProof(
+  integrityEndpoint: string,
   tokenEndpoint: string,
   formBody: string,
 ): Promise<string> {
-  const endpoint = deviceIntegrityEndpoint(tokenEndpoint);
-  if (!endpoint) {
+  if (!mimotoBaseFromTokenEndpoint(tokenEndpoint)) {
     throw new Error('Token endpoint is not a mimoto get-token endpoint');
   }
   const key = await deviceKey();
-  const nonce = await fetchNonce(endpoint);
+  const nonce = await fetchNonce(integrityEndpoint);
   const iat = Math.floor(Date.now() / 1000);
   const header = {alg: 'ES256', typ: PROOF_TYPE, kid: key.thumbprint};
   const claims = {

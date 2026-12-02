@@ -58,7 +58,7 @@ declare module 'react-native-dotenv' {
 
   /**
    * Base URL of the service that registers the wallet device key and issues device proof nonces.
-   * Optional; defaults to the mimoto serving the get-token call.
+   * Optional; when blank the wallet sends no device proofs.
    */
   export const DEVICE_INTEGRITY_ENDPOINT: string;
 }
