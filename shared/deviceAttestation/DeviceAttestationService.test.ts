@@ -21,7 +21,6 @@ import {
   forgetRegistration,
   integrityNonce,
   isDeviceAttestationSupported,
-  mimotoBaseFromTokenEndpoint,
 } from './DeviceAttestationService';
 
 const MIMOTO = 'https://api.example.net/v1/mimoto';
@@ -103,40 +102,15 @@ describe('DeviceAttestationService', () => {
   const registerCalls = () =>
     fetchMock.mock.calls.filter(([url]) => url.endsWith('/device/register'));
 
-  it('extracts the mimoto base only from get-token endpoints', () => {
-    expect(mimotoBaseFromTokenEndpoint(`${MIMOTO}/v2/get-token/issuerX`)).toBe(
-      MIMOTO,
-    );
-    expect(mimotoBaseFromTokenEndpoint(`${MIMOTO}/get-token/issuerX?x=1`)).toBe(
-      MIMOTO,
-    );
-    expect(
-      mimotoBaseFromTokenEndpoint('https://as.example.com/oauth/token'),
-    ).toBeNull();
-    expect(mimotoBaseFromTokenEndpoint('')).toBeNull();
-  });
-
   it('has no device integrity endpoint when none is configured', () => {
-    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, '')).toBeNull();
-    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, undefined)).toBeNull();
+    expect(deviceIntegrityEndpoint('')).toBeNull();
+    expect(deviceIntegrityEndpoint(undefined)).toBeNull();
   });
 
   it('uses the configured device integrity endpoint without a trailing slash', () => {
-    // A separate attestation service in front of the same mimoto
-    const configured = 'https://integrity.example.net/v1/mimoto/';
-
-    expect(deviceIntegrityEndpoint(TOKEN_ENDPOINT, configured)).toBe(
-      'https://integrity.example.net/v1/mimoto',
-    );
-  });
-
-  it('has no device integrity endpoint for token endpoints other than mimoto get-token', () => {
     expect(
-      deviceIntegrityEndpoint(
-        'https://as.example.com/oauth/token',
-        'https://integrity.example.net',
-      ),
-    ).toBeNull();
+      deviceIntegrityEndpoint('https://integrity.example.net/v1/mimoto/'),
+    ).toBe('https://integrity.example.net/v1/mimoto');
   });
 
   it('computes the integrity nonce exactly as mimoto expects', () => {
@@ -374,10 +348,18 @@ describe('DeviceAttestationService', () => {
     expect(nonceOf(first)).not.toBe(nonceOf(second));
   });
 
-  it('refuses to build a proof for a non-mimoto endpoint', async () => {
-    await expect(
-      buildDeviceProof(MIMOTO, 'https://as.example.com/token', 'a=1'),
-    ).rejects.toThrow();
+  it('builds a proof for a token endpoint outside mimoto, with its nonce from the device integrity endpoint', async () => {
+    const proof = await buildDeviceProof(
+      MIMOTO,
+      'https://as.example.com/oauth/token',
+      'a=1',
+    );
+
+    const claims = JSON.parse(
+      Buffer.from(proof.split('.')[1], 'base64url').toString(),
+    );
+    expect(claims.htu).toBe('https://as.example.com/oauth/token');
+    expect(fetchMock.mock.calls[0][0]).toBe(`${MIMOTO}/device/nonce`);
   });
 
   it('reports unsupported when the Play Integrity module is missing', () => {

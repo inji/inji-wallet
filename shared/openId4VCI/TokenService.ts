@@ -60,14 +60,15 @@ async function postTokenRequest(
 }
 
 /**
- * Device proof header for mimoto's get-token proxy. Registration or signing failures are logged and the
- * request goes out without a proof, so a mimoto in monitor mode keeps working; one in enforce mode rejects it.
+ * Device proof header for the token request, when a device integrity endpoint is configured. Registration or
+ * signing failures are logged and the request goes out without a proof, so a mimoto in monitor mode keeps working;
+ * one in enforce mode rejects it.
  */
 async function deviceProofHeaders(
   tokenEndpoint: string,
   formBody: string,
 ): Promise<Record<string, string>> {
-  const endpoint = deviceIntegrityEndpoint(tokenEndpoint);
+  const endpoint = deviceIntegrityEndpoint();
   if (!endpoint || !isDeviceAttestationSupported()) {
     return {};
   }
@@ -112,7 +113,7 @@ function toVciClientError(errorText: string): VciClientErrorResponse {
  * `DPoP` header. On an authorization server `use_dpop_nonce` challenge the wallet asks the
  * library for a fresh proof bound to the supplied nonce and retries once (RFC 9449).
  *
- * When the token endpoint is mimoto's get-token proxy, each attempt also carries a fresh device proof.
+ * When a device integrity endpoint is configured, each attempt also carries a fresh device proof.
  * If mimoto no longer knows the device key (`device_not_registered`), the wallet registers again and
  * retries once.
  */
@@ -141,7 +142,7 @@ export async function sendTokenRequest(
   let response = await send(tokenRequestObject.dpopProof);
   let errorText = response.ok ? '' : await response.text();
 
-  const integrityEndpoint = deviceIntegrityEndpoint(tokenEndpoint);
+  const integrityEndpoint = deviceIntegrityEndpoint();
   if (
     !response.ok &&
     response.status === 401 &&
