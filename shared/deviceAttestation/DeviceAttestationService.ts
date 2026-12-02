@@ -10,13 +10,7 @@ import {
 import {isAndroid, isIOS} from '../constants';
 import {isHardwareKeystoreExists} from '../cryptoutil/cryptoUtil';
 import convertDerToRsFormat from '../cryptoutil/signFormatConverter';
-import {
-  appAttest,
-  deviceKeyPublicPem,
-  hasAppAttestModule,
-  resetAppAttestKey,
-  signWithDeviceKey,
-} from './AppAttest';
+import {appAttest, hasAppAttestModule, resetAppAttestKey} from './AppAttest';
 
 /**
  * Proves to mimoto that a get-token call comes from a genuine Inji Wallet install.
@@ -25,9 +19,7 @@ import {
  * platform attestation requested for base64url(SHA-256(nonce + JWK thumbprint)): a Play Integrity verdict
  * on Android, an App Attest attestation on iOS. Every get-token call through mimoto then carries a
  * short-lived JWT signed by that key in the X-Inji-Device-Proof header.
- * On Android the device key lives in RNSecureKeystoreModule's hardware keystore; on iOS it is a Secure
- * Enclave key in RNAppAttestModule, because RNSecureKeystoreModule's iOS EC keys are not Secure Enclave
- * keys and sign with SHA-1.
+ * The device key lives in RNSecureKeystoreModule: the hardware keystore on Android, the Secure Enclave on iOS.
  * See mimoto docs/WalletDeviceAttestation.md.
  */
 
@@ -96,9 +88,6 @@ export function integrityNonce(nonce: string, thumbprint: string): string {
 }
 
 async function devicePublicKeyPem(): Promise<string> {
-  if (isIOS()) {
-    return deviceKeyPublicPem(DEVICE_KEY_ALIAS);
-  }
   const {RNSecureKeystoreModule} = NativeModules;
   let publicKeyPem: string | null = null;
   try {
@@ -232,13 +221,12 @@ export async function forgetRegistration(endpoint: string): Promise<void> {
 
 async function signEs256(signingInput: string): Promise<string> {
   const input = Buffer.from(signingInput, 'utf8').toString('base64');
-  const derBase64: string = isIOS()
-    ? await signWithDeviceKey(DEVICE_KEY_ALIAS, input)
-    : await NativeModules.RNSecureKeystoreModule.signBytes(
-        'ES256',
-        DEVICE_KEY_ALIAS,
-        input,
-      );
+  const derBase64: string =
+    await NativeModules.RNSecureKeystoreModule.signBytes(
+      'ES256',
+      DEVICE_KEY_ALIAS,
+      input,
+    );
   const der = Buffer.from(derBase64.replace(/\n/g, ''), 'base64');
   return base64url.fromBase64(convertDerToRsFormat(der));
 }
