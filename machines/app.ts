@@ -41,7 +41,7 @@ import {
   generateKeyPairsAndStoreOrder,
 } from '../shared/cryptoutil/cryptoUtil';
 import getAllConfigurations from '../shared/api';
-import {registerDeviceInBackground} from '../shared/deviceAttestation/DeviceAttestationService';
+import {registerDeviceInBackground} from '../shared/deviceIntegrity/DeviceIntegrityService';
 
 const DeepLinkIntent = NativeModules.DeepLinkIntent;
 

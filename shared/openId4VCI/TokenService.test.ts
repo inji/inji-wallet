@@ -12,12 +12,12 @@ jest.mock('../vciClient/VciClient', () => ({
 const mockEnsureRegistered = jest.fn();
 const mockBuildDeviceProof = jest.fn();
 const mockForgetRegistration = jest.fn();
-const mockIsDeviceAttestationSupported = jest.fn();
+const mockIsDeviceIntegritySupported = jest.fn();
 let mockConfiguredIntegrityEndpoint = '';
 
-jest.mock('../deviceAttestation/DeviceAttestationService', () => {
+jest.mock('../deviceIntegrity/DeviceIntegrityService', () => {
   const actual = jest.requireActual(
-    '../deviceAttestation/DeviceAttestationService',
+    '../deviceIntegrity/DeviceIntegrityService',
   );
   return {
     DEVICE_PROOF_HEADER: actual.DEVICE_PROOF_HEADER,
@@ -27,7 +27,7 @@ jest.mock('../deviceAttestation/DeviceAttestationService', () => {
     ensureRegistered: (...args: any[]) => mockEnsureRegistered(...args),
     buildDeviceProof: (...args: any[]) => mockBuildDeviceProof(...args),
     forgetRegistration: (...args: any[]) => mockForgetRegistration(...args),
-    isDeviceAttestationSupported: () => mockIsDeviceAttestationSupported(),
+    isDeviceIntegritySupported: () => mockIsDeviceIntegritySupported(),
   };
 });
 
@@ -231,7 +231,7 @@ describe('sendTokenRequest with device attestation', () => {
     jest.clearAllMocks();
     global.fetch = jest.fn();
     mockConfiguredIntegrityEndpoint = MIMOTO;
-    mockIsDeviceAttestationSupported.mockReturnValue(true);
+    mockIsDeviceIntegritySupported.mockReturnValue(true);
     mockEnsureRegistered.mockResolvedValue(undefined);
     mockForgetRegistration.mockResolvedValue(undefined);
     let n = 0;
@@ -287,7 +287,7 @@ describe('sendTokenRequest with device attestation', () => {
     const result = await sendTokenRequest({...request}, PROXY);
 
     expect(result).toEqual({access_token: 't'});
-    expect(mockForgetRegistration).toHaveBeenCalledWith(MIMOTO);
+    expect(mockForgetRegistration).toHaveBeenCalledWith();
     expect(mockEnsureRegistered).toHaveBeenCalledTimes(2);
     expect(sentHeaders(1)['X-Inji-Device-Proof']).toBe('device-proof-2');
     expect(sentHeaders(1).DPoP).toBe('dpop-proof');
@@ -343,7 +343,7 @@ describe('sendTokenRequest with device attestation', () => {
   });
 
   it('adds no device proof when attestation is not supported (e.g. iOS)', async () => {
-    mockIsDeviceAttestationSupported.mockReturnValue(false);
+    mockIsDeviceIntegritySupported.mockReturnValue(false);
     (global.fetch as jest.Mock).mockResolvedValueOnce(
       fakeResponse({ok: true, body: '{}'}),
     );

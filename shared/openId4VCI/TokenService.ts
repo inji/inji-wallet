@@ -10,9 +10,9 @@ import {
   DEVICE_PROOF_HEADER,
   ensureRegistered,
   forgetRegistration,
-  isDeviceAttestationSupported,
+  isDeviceIntegritySupported,
   deviceIntegrityEndpoint,
-} from '../deviceAttestation/DeviceAttestationService';
+} from '../deviceIntegrity/DeviceIntegrityService';
 
 function buildTokenFormBody(tokenRequestObject: any): URLSearchParams {
   const formBody = new URLSearchParams();
@@ -69,7 +69,7 @@ async function deviceProofHeaders(
   formBody: string,
 ): Promise<Record<string, string>> {
   const endpoint = deviceIntegrityEndpoint();
-  if (!endpoint || !isDeviceAttestationSupported()) {
+  if (!endpoint || !isDeviceIntegritySupported()) {
     return {};
   }
   try {
@@ -150,7 +150,7 @@ export async function sendTokenRequest(
     parseError(errorText)?.error === DEVICE_NOT_REGISTERED
   ) {
     // mimoto rejected the request before forwarding it, so the DPoP proof was never used
-    await forgetRegistration(integrityEndpoint).catch(() => undefined);
+    await forgetRegistration().catch(() => undefined);
     response = await send(tokenRequestObject.dpopProof);
     errorText = response.ok ? '' : await response.text();
   }

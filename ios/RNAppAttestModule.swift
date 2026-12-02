@@ -30,12 +30,6 @@ class RNAppAttestModule: NSObject, RCTBridgeModule {
     return DCAppAttestService.shared
   }
 
-  /**
-   * Registration: reuses the stored keyId or creates one, attests it, and
-   * applies Apple's retry rule: on serverUnavailable keep the key and retry later with it;
-   * on any other error discard the keyId so the next attempt starts with a new key.
-   * @return { keyId, attestation } with attestation base64-encoded
-   */
   @objc
   func attest(_ challenge: String,
               resolve: @escaping RCTPromiseResolveBlock,
@@ -74,7 +68,6 @@ class RNAppAttestModule: NSObject, RCTBridgeModule {
     }
   }
 
-  /// Forgets the stored keyId, e.g. after mimoto rejects the attestation.
   @objc
   func resetKey(_ resolve: @escaping RCTPromiseResolveBlock,
                 reject: @escaping RCTPromiseRejectBlock) {

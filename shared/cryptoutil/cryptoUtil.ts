@@ -264,13 +264,14 @@ export async function createSignatureED(privateKey, payloadBytes) {
 export async function createSignatureECR1(
   privateKey: string,
   payload: Uint8Array,
+  alias: string = KeyTypes.ES256,
 ) {
   if (!isHardwareKeystoreExists) {
     throw Error;
   } else {
     let signature64 = await RNSecureKeystoreModule.signBytes(
       KeyTypes.ES256,
-      KeyTypes.ES256,
+      alias,
       Buffer.from(payload).toString('base64'),
     );
     const base64DeodedSignature = base64.decode(signature64.replace(/\n/g, ''));

@@ -1,16 +1,14 @@
 fileignoreconfig:
+- filename: shared/deviceIntegrity/PlatformAttestation.ts
+  checksum: afc6993493d873a05d116de1020077ad2b0cfa24f39767e456b6c6b4ac754b65
+- filename: shared/deviceIntegrity/DeviceIntegrityService.ts
+  checksum: 06760408ac868c937486db676d038100ce81d1e0c4999e93668bfa7b60d1e63c
 - filename: ios/Inji/InjiRelease.entitlements
   checksum: ea8a446741dbf5c6fb3e14312480ec4795097bafd595fa2292d51548606a89cd
 - filename: ios/RNAppAttestModule.m
   checksum: e790a4709f4d775a261f0b8474e5bdb5a6f65c6fb421c82727744e6b95ec13a3
 - filename: ios/RNAppAttestModule.swift
   checksum: e81829f0e73ef7e701462d83d19331b52b5cf29c859c07a314c34c2ec0189600
-- filename: shared/deviceAttestation/AppAttest.ts
-  checksum: ec5ce36c504a78686eefb8f802a122ccd4d22f09617df09b72491309521c7942
-- filename: shared/deviceAttestation/DeviceAttestationService.test.ts
-  checksum: 6b7120838a7e0afe7684ce3cd1040e1e9461d0a1d4fcd1a71e1ff20314348ec1
-- filename: shared/deviceAttestation/DeviceAttestationService.ts
-  checksum: 45c02acf8293d77c3183d89fecc050c91c85fcc1e0b62a0448ab5e2d3bf5cc65
 - filename: shared/openId4VCI/TokenService.ts
   checksum: 71e7b699dd6b57990c20d676a286aa734c3c014b85ae6164fe00a3f58a299b6b
 
@@ -440,7 +438,7 @@ fileignoreconfig:
 - filename: __mocks__/@noble/mock-secp256k1.js
   checksum: 6e933c6c1862ab9a1e8be444938917660e5ab9ae2369093a5d861fb6964362d2
 - filename: shared/cryptoutil/cryptoUtil.test.ts
-  checksum: 45199ef933963a5f22111be4c22bf1ed731fdc51f9a61d128bdafb813f855b50
+  checksum: e0cd0a4d71ac24db32faf4abd1e8fa1c5c333eb083ba0b1a19b72a41d6a55b6e
 - filename: shared/telemetry/TelemetryUtils.test.js
   checksum: 9b1fc611937e6916cdd6fd87302013b2988d46bdbe63bf6f8d4825289344dbd3
 - filename: screens/Settings/SettingScreen.test.tsx
