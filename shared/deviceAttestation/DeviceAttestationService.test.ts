@@ -267,6 +267,70 @@ describe('DeviceAttestationService', () => {
     });
   });
 
+  describe('registering in the background', () => {
+    const INTEGRITY_ENDPOINT = 'https://integrity.example.net/v1/mimoto';
+
+    // A fresh copy of the service per test, as the once-per-app-run state lives in the module
+    const freshService = (): typeof import('./DeviceAttestationService') => {
+      let service = {} as typeof import('./DeviceAttestationService');
+      jest.isolateModules(() => {
+        /* eslint-disable @typescript-eslint/no-var-requires */
+        Object.assign(require('react-native').NativeModules, NativeModules);
+        service = require('./DeviceAttestationService');
+        /* eslint-enable @typescript-eslint/no-var-requires */
+      });
+      return service;
+    };
+
+    it('registers once with the configured endpoint however often the app comes online', async () => {
+      const service = freshService();
+
+      await service.registerDeviceInBackground(`${INTEGRITY_ENDPOINT}/`);
+      await service.registerDeviceInBackground(`${INTEGRITY_ENDPOINT}/`);
+
+      expect(registerCalls()).toHaveLength(1);
+      expect(registerCalls()[0][0]).toBe(
+        `${INTEGRITY_ENDPOINT}/device/register`,
+      );
+    });
+
+    it('does nothing in the background when no device integrity endpoint is configured', async () => {
+      const service = freshService();
+
+      await service.registerDeviceInBackground('');
+
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('only logs a failed background registration and does not try again in the same app run', async () => {
+      const service = freshService();
+      const warn = jest
+        .spyOn(console, 'warn')
+        .mockImplementation(() => undefined);
+      fetchMock.mockImplementation(async (url: string) =>
+        url.endsWith('/device/nonce')
+          ? {ok: true, status: 200, json: async () => ({nonce: 'n'})}
+          : {
+              ok: false,
+              status: 400,
+              text: async () => '{"error":"attestation_failed"}',
+            },
+      );
+
+      await expect(
+        service.registerDeviceInBackground(INTEGRITY_ENDPOINT),
+      ).resolves.toBe(undefined);
+      await service.registerDeviceInBackground(INTEGRITY_ENDPOINT);
+
+      expect(warn).toHaveBeenCalledWith(
+        'Background device registration failed:',
+        expect.any(Error),
+      );
+      expect(registerCalls()).toHaveLength(1);
+      warn.mockRestore();
+    });
+  });
+
   it('builds a device proof that verifies with the device key and is bound to nonce, URL and body', async () => {
     keystoreHasKey = true;
     const body = 'grant_type=authorization_code&code=abc&code_verifier=v';

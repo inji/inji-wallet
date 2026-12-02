@@ -244,6 +244,21 @@ export async function ensureRegistered(endpoint: string): Promise<void> {
   await pending;
 }
 
+let backgroundRegistration: Promise<void> | null = null;
+
+
+export function registerDeviceInBackground(
+  configuredEndpoint: string | undefined = DEVICE_INTEGRITY_ENDPOINT,
+): Promise<void> {
+  const endpoint = trimEndpoint(configuredEndpoint);
+  if (!backgroundRegistration && endpoint && isDeviceAttestationSupported()) {
+    backgroundRegistration = ensureRegistered(endpoint).catch(error =>
+      console.warn('Background device registration failed:', error),
+    );
+  }
+  return backgroundRegistration ?? Promise.resolve();
+}
+
 /**
  * Forgets that this device integrity endpoint knows the device key, e.g. after it answers device_not_registered.
  */
