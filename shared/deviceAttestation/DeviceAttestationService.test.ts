@@ -215,6 +215,58 @@ describe('DeviceAttestationService', () => {
     expect(stored.size).toBe(0);
   });
 
+  describe('when Play Integrity fails', () => {
+    // Skips the backoff waits so the tests run instantly
+    beforeEach(() => {
+      jest.spyOn(global, 'setTimeout').mockImplementation(((
+        callback: () => void,
+      ) => {
+        callback();
+        return 0;
+      }) as any);
+    });
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('retries a transient error and registers with the token from the retry', async () => {
+      // -12: GOOGLE_SERVER_UNAVAILABLE
+      requestIntegrityToken
+        .mockRejectedValueOnce(Object.assign(new Error('busy'), {code: '-12'}))
+        .mockResolvedValueOnce('integrity-token-after-retry');
+
+      await ensureRegistered(MIMOTO);
+
+      expect(requestIntegrityToken).toHaveBeenCalledTimes(2);
+      const [, init] = registerCalls()[0];
+      expect(JSON.parse(init.body).integrity_token).toBe(
+        'integrity-token-after-retry',
+      );
+    });
+
+    it('gives up after two retries of a transient error and does not register', async () => {
+      // -17: CLIENT_TRANSIENT_ERROR
+      requestIntegrityToken.mockRejectedValue(
+        Object.assign(new Error('transient'), {code: '-17'}),
+      );
+
+      await expect(ensureRegistered(MIMOTO)).rejects.toThrow('transient');
+      expect(requestIntegrityToken).toHaveBeenCalledTimes(3);
+      expect(registerCalls()).toHaveLength(0);
+    });
+
+    it('does not retry an error that a retry cannot fix', async () => {
+      // -2: PLAY_STORE_NOT_FOUND
+      requestIntegrityToken.mockRejectedValue(
+        Object.assign(new Error('no play store'), {code: '-2'}),
+      );
+
+      await expect(ensureRegistered(MIMOTO)).rejects.toThrow('no play store');
+      expect(requestIntegrityToken).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('builds a device proof that verifies with the device key and is bound to nonce, URL and body', async () => {
     keystoreHasKey = true;
     const body = 'grant_type=authorization_code&code=abc&code_verifier=v';
@@ -286,6 +338,7 @@ describe('DeviceAttestationService', () => {
 
     afterEach(() => {
       delete (NativeModules as any).RNAppAttestModule;
+      jest.restoreAllMocks();
     });
 
     it('is supported when the App Attest module is present, without Play Integrity', () => {
@@ -358,6 +411,26 @@ describe('DeviceAttestationService', () => {
 
       await expect(ensureRegistered(MIMOTO)).rejects.toThrow('503');
       expect(resetKey).not.toHaveBeenCalled();
+    });
+
+    it('retries App Attest when Apple is unavailable and registers with the later attestation', async () => {
+      jest.spyOn(global, 'setTimeout').mockImplementation(((
+        callback: () => void,
+      ) => {
+        callback();
+        return 0;
+      }) as any);
+      attest
+        .mockRejectedValueOnce(
+          Object.assign(new Error('unavailable'), {code: 'SERVER_UNAVAILABLE'}),
+        )
+        .mockResolvedValueOnce({keyId: 'k', attestation: 'cmV0cnk='});
+
+      await ensureRegistered(MIMOTO);
+
+      expect(attest).toHaveBeenCalledTimes(2);
+      const [, init] = registerCalls()[0];
+      expect(JSON.parse(init.body).integrity_token).toBe('cmV0cnk=');
     });
 
     it('signs device proofs with the keystore Secure Enclave key', async () => {
