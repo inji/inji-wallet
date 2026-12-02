@@ -272,7 +272,6 @@ describe('DeviceAttestationService', () => {
   describe('on iOS', () => {
     let attest: jest.Mock;
     let resetKey: jest.Mock;
-    let getOrCreateDeviceKey: jest.Mock;
 
     beforeEach(() => {
       mockPlatform = 'ios';
@@ -282,17 +281,7 @@ describe('DeviceAttestationService', () => {
         attestation: 'o2NmbXQ=',
       });
       resetKey = jest.fn().mockResolvedValue(true);
-      getOrCreateDeviceKey = jest.fn().mockResolvedValue(publicPem);
-      (NativeModules as any).RNAppAttestModule = {
-        attest,
-        resetKey,
-        getOrCreateDeviceKey,
-        signWithDeviceKey: jest.fn(async (_alias: string, b64: string) =>
-          sign('sha256', Buffer.from(b64, 'base64'), privateKey).toString(
-            'base64',
-          ),
-        ),
-      };
+      (NativeModules as any).RNAppAttestModule = {attest, resetKey};
     });
 
     afterEach(() => {
@@ -305,15 +294,17 @@ describe('DeviceAttestationService', () => {
       expect(isDeviceAttestationSupported()).toBe(false);
     });
 
-    it('registers the Secure Enclave device key with an App Attest attestation bound to the nonce and thumbprint', async () => {
+    it('registers the keystore Secure Enclave key with an App Attest attestation bound to the nonce and thumbprint', async () => {
       await ensureRegistered(MIMOTO);
 
-      expect(getOrCreateDeviceKey).toHaveBeenCalledWith(
-        'inji-device-attestation-es256',
-      );
       expect(
         NativeModules.RNSecureKeystoreModule.generateKeyPair,
-      ).not.toHaveBeenCalled();
+      ).toHaveBeenCalledWith(
+        'ES256',
+        'inji-device-attestation-es256',
+        false,
+        0,
+      );
       expect(attest).toHaveBeenCalledWith(
         sha256b64url(
           'nonce-1-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' + expectedThumbprint,
@@ -369,7 +360,7 @@ describe('DeviceAttestationService', () => {
       expect(resetKey).not.toHaveBeenCalled();
     });
 
-    it('signs device proofs with the Secure Enclave device key', async () => {
+    it('signs device proofs with the keystore Secure Enclave key', async () => {
       const proof = await buildDeviceProof(TOKEN_ENDPOINT, 'a=1');
 
       const [h, p, sig] = proof.split('.');
@@ -382,14 +373,12 @@ describe('DeviceAttestationService', () => {
         ),
       ).toBe(true);
       expect(
-        NativeModules.RNAppAttestModule.signWithDeviceKey,
+        NativeModules.RNSecureKeystoreModule.signBytes,
       ).toHaveBeenCalledWith(
+        'ES256',
         'inji-device-attestation-es256',
         Buffer.from(`${h}.${p}`, 'utf8').toString('base64'),
       );
-      expect(
-        NativeModules.RNSecureKeystoreModule.signBytes,
-      ).not.toHaveBeenCalled();
     });
   });
 });
