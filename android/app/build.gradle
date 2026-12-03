@@ -226,7 +226,7 @@ android {
             versionName defaultConfig.versionName
             dimension "inji"
             resValue "string", "app_name", "Inji"
-            testInstrumentationRunnerArguments["suite"] = "sunbirdFlowSuite"
+            testInstrumentationRunnerArguments["suite"] = "sunbirdFlowSuite,mockSdJwtFlowSuite,mdocFlowSuite"
         }
         inji {
             applicationId "io.mosip.inji.wallet"

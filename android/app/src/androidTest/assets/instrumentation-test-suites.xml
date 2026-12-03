@@ -3,4 +3,10 @@
     <suite name="sunbirdFlowSuite">
       <class name="SunbirdFlowSuite" />
     </suite>
+    <suite name="mockSdJwtFlowSuite">
+      <class name="MockSdJwtFlowSuite" />
+    </suite>
+    <suite name="mdocFlowSuite">
+      <class name="MdocFlowSuite" />
+    </suite>
 </instrumentation-suites>
