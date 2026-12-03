@@ -33,7 +33,7 @@ fileignoreconfig:
 - filename: shared/openId4VCI/Utils.ts
   checksum: a2504213871003484fea03c1074b87bc13df5ce09dde5fa0f95337674107f3f3
 - filename: shared/cryptoutil/cryptoUtil.ts
-  checksum: bc8b693f1046bdb7f5f50f8268872b723c1702fedc729e99e5ad96ed95a07715
+  checksum: 44193b40b328669c8e8df34963154cc4ee0b1fdace89cae6e9fa102338f027ac
 - filename: shared/telemetry/TelemetryConstants.js
   checksum: fd8dc3a69cdef68855dc5f0531d8e634bfa2621bb4dc22f85b8247512a349c4c
 - filename: shared/telemetry/TelemetryUtils.js

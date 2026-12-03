@@ -403,33 +403,23 @@ export function hmacSHA(encryptionKey: string, data: string) {
 export async function fetchKeyPair(keyType: any) {
   try {
     const {RNSecureKeystoreModule} = NativeModules;
-    if (keyType == KeyTypes.RS256 || keyType == KeyTypes.ES256) {
-      if (isAndroid() || keyType == KeyTypes.ES256) {
-        const publicKey = await RNSecureKeystoreModule.retrieveKey(keyType);
-        return {
-          publicKey: publicKey,
-          privateKey: '',
-        };
-      } else {
-        const keyPair = await RNSecureKeystoreModule.retrieveGenericKey(
-          keyType,
-        );
-        const publicKey = keyPair[1];
-        const privateKey = keyPair[0];
-        return {
-          publicKey: publicKey,
-          privateKey: privateKey,
-        };
-      }
-    } else {
-      const keyPair = await RNSecureKeystoreModule.retrieveGenericKey(keyType);
-      const publicKey = Buffer.from(keyPair[1], 'base64');
-      const privateKey = Buffer.from(keyPair[0], 'base64');
-      return {
-        publicKey: publicKey,
-        privateKey: privateKey,
-      };
+    if (
+      keyType == KeyTypes.ES256 ||
+      (isAndroid() && keyType == KeyTypes.RS256)
+    ) {
+      const publicKey = await RNSecureKeystoreModule.retrieveKey(keyType);
+      return {publicKey, privateKey: ''};
     }
+    const [privateKey, publicKey] =
+      await RNSecureKeystoreModule.retrieveGenericKey(keyType);
+    // The iOS RSA key pair is stored as PEM strings; the other generic keys as base64 bytes
+    if (keyType == KeyTypes.RS256) {
+      return {publicKey, privateKey};
+    }
+    return {
+      publicKey: Buffer.from(publicKey, 'base64'),
+      privateKey: Buffer.from(privateKey, 'base64'),
+    };
   } catch (error) {
     console.error('error getting key', error);
     if (error.toString().includes(BIOMETRIC_CANCELLED)) {
