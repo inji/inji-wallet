@@ -102,6 +102,13 @@ def reactNativeArchitectures() {
     return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
 }
 
+// Fetching .env properties
+def dotEnv = new Properties()
+def dotEnvFile = file("../../.env")
+if (dotEnvFile.exists()) {
+    dotEnvFile.withInputStream { dotEnv.load(it) }
+}
+
 androidGitVersion {
     baseCode 0
     codeFormat 'MXXNXXPXX'
@@ -127,6 +134,13 @@ android {
                 APP_NAME             : APP_NAME,
                 appAuthRedirectScheme: 'io.mosip.residentapp.inji'
         ]
+        testInstrumentationRunner "io.mosip.residentapp.sdkcontract.testrunner.InstrumentationRunner"
+        ["MIMOTO_HOST": "mimotoHost", "VERIFY_HOST": "verifyHost"].each { envKey, argName ->
+            def value = dotEnv.getProperty(envKey)?.trim()
+            if (value) {
+                testInstrumentationRunnerArguments[argName] = value
+            }
+        }
     }
 
     splits {
@@ -212,6 +226,7 @@ android {
             versionName defaultConfig.versionName
             dimension "inji"
             resValue "string", "app_name", "Inji"
+            testInstrumentationRunnerArguments["suite"] = "sunbirdFlowSuite"
         }
         inji {
             applicationId "io.mosip.inji.wallet"
