@@ -726,7 +726,13 @@ describe('Constants', () => {
   });
 
   it('should have correct VC_STATUS_KEYS', () => {
-    expect(VC_STATUS_KEYS).toEqual(['valid', 'pending', 'expired', 'revoked']);
+    expect(VC_STATUS_KEYS).toEqual([
+      'valid',
+      'pending',
+      'expired',
+      'suspended',
+      'revoked',
+    ]);
   });
 
   it('should have correct CARD_VIEW_ADD_ON_FIELDS', () => {

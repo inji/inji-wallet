@@ -4,7 +4,7 @@ import {View} from 'react-native';
 import {Checkbox} from '../../../components/ui/checkbox/Checkbox';
 import {useTranslation} from 'react-i18next';
 import {Text} from '../../../components/ui';
-import {isShareableCandidate} from '../../../machines/mdocPresentation/mdocPresentationGuards';
+import {isRevokedCandidate} from '../../../machines/mdocPresentation/mdocPresentationGuards';
 import type {MdocCandidate} from '../../../shared/mdocPresentation/matching';
 import type {SelectCard} from './types';
 import {getIssuerLabel} from './requestUtils';
@@ -34,10 +34,10 @@ export function CardChoices({
       </Text>
       {candidates.map(candidate => {
         const cardMetadata = candidate.vc.vcMetadata;
-        const isShareable = isShareableCandidate(candidate);
+        const isRevoked = isRevokedCandidate(candidate);
         const cardTitle = cardMetadata.credentialType;
         const issuerLabel = getIssuerLabel(candidate);
-        const statusLabel = !isShareable
+        const statusLabel = isRevoked
           ? t('request.revokedCard')
           : cardMetadata.isExpired
           ? t('request.expiredBadge')
@@ -52,7 +52,6 @@ export function CardChoices({
             checked={selectedCandidate === candidate}
             size={22}
             checkedColor={Theme.ShareNearbyColors.accent}
-            disabled={!isShareable}
             onPress={() => onSelectCard(docType, cardMetadata.id)}
             containerStyle={[
               reviewStyles.checkboxBase,
@@ -71,7 +70,7 @@ export function CardChoices({
                   {issuerLabel ? (
                     <Text style={styles.small}>{issuerLabel}</Text>
                   ) : null}
-                  {!isShareable ? (
+                  {isRevoked ? (
                     <Text style={styles.small}>{t('request.revokedCard')}</Text>
                   ) : (
                     cardMetadata.isExpired && (

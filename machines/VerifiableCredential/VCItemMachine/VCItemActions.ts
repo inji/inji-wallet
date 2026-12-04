@@ -45,6 +45,7 @@ export const VCItemActions = model => {
         ...previous,
         isVerified: true,
         isRevoked: event.data.isRevoked,
+        isSuspended: event.data.isSuspended ?? false,
         isExpired: event.data.verificationErrorCode == EXPIRED_VC_ERROR_CODE,
         lastKnownStatusTimestamp: new Date().toISOString(),
       });
@@ -52,6 +53,7 @@ export const VCItemActions = model => {
       const statusChanged =
         previous.isVerified !== next.isVerified ||
         previous.isRevoked !== next.isRevoked ||
+        Boolean(previous.isSuspended) !== Boolean(next.isSuspended) ||
         previous.isExpired !== next.isExpired;
       return {
         ...context,
@@ -70,6 +72,7 @@ export const VCItemActions = model => {
           ...previous,
           isVerified: false,
           isRevoked: RevocationStatus.FALSE,
+          isSuspended: false,
           isExpired: false,
           lastKnownStatusTimestamp: new Date().toISOString(),
         }),
@@ -105,6 +108,8 @@ export const VCItemActions = model => {
             ? VerificationStatus.REVOKED
             : context.vcMetadata.isExpired
             ? VerificationStatus.EXPIRED
+            : context.vcMetadata.isSuspended
+            ? VerificationStatus.SUSPENDED
             : context.vcMetadata.isVerified &&
               context.vcMetadata.isRevoked === RevocationStatus.FALSE
             ? VerificationStatus.VALID
@@ -140,6 +145,8 @@ export const VCItemActions = model => {
             ? VerificationStatus.REVOKED
             : context.vcMetadata.isExpired
             ? VerificationStatus.EXPIRED
+            : context.vcMetadata.isSuspended
+            ? VerificationStatus.SUSPENDED
             : context.vcMetadata.isVerified
             ? VerificationStatus.VALID
             : VerificationStatus.PENDING;

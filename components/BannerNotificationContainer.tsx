@@ -185,6 +185,7 @@ export const BannerNotificationContainer: React.FC<
 export type vcVerificationBannerDetails = {
   statusType: BannerStatus;
   isRevoked: RevocationStatusType;
+  isSuspended: boolean;
   isExpired: boolean;
   vcType: string;
 };

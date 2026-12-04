@@ -27,6 +27,9 @@ export const VCVerification: React.FC<VCVerificationProps> = ({
     } else if (vcMetadata.isExpired) {
       statusText = t('expired');
       statusIcon = SvgImage.statusExpiredIcon(12, 12);
+    } else if (vcMetadata.isSuspended) {
+      statusText = t('suspended');
+      statusIcon = SvgImage.statusSuspendedIcon(12, 12);
     } else if (vcMetadata.isRevoked === RevocationStatus.UNDETERMINED) {
       statusText = t('pending');
       statusIcon = SvgImage.statusPendingIcon(12, 12);

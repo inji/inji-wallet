@@ -18,6 +18,7 @@ describe('VCMetadata', () => {
       expect(metadata.mosipIndividualId).toBe('');
       expect(metadata.format).toBe('');
       expect(metadata.isExpired).toBe(false);
+      expect(metadata.isSuspended).toBe(false);
     });
 
     it('should create instance with provided values', () => {
@@ -87,6 +88,13 @@ describe('VCMetadata', () => {
 
       expect(metadata.isPinned).toBe(false);
     });
+
+    it('should copy isSuspended and default it to false', () => {
+      expect(
+        VCMetadata.fromVC({id: 'vc1', isSuspended: true}).isSuspended,
+      ).toBe(true);
+      expect(VCMetadata.fromVC({id: 'vc2'}).isSuspended).toBe(false);
+    });
   });
 
   describe('fromVcMetadataString', () => {
@@ -114,6 +122,24 @@ describe('VCMetadata', () => {
 
       expect(metadata.id).toBe('vc456');
       expect(metadata.issuer).toBe('AnotherIssuer');
+    });
+
+    it('should keep isSuspended from stored metadata', () => {
+      const metadata = VCMetadata.fromVcMetadataString(
+        JSON.stringify({id: 'vc1', isRevoked: 'FALSE', isSuspended: true}),
+      );
+
+      expect(metadata.isSuspended).toBe(true);
+      expect(metadata.isRevoked).toBe('FALSE');
+    });
+
+    it('should treat metadata stored before isSuspended existed as not suspended', () => {
+      const metadata = VCMetadata.fromVcMetadataString(
+        JSON.stringify({id: 'vc1', isRevoked: 'TRUE'}),
+      );
+
+      expect(metadata.isSuspended).toBe(false);
+      expect(metadata.isRevoked).toBe('TRUE');
     });
 
     it('should return empty VCMetadata on parse error', () => {

@@ -1184,7 +1184,7 @@ describe('Complete-request consent', () => {
     expect(screen.getByText('request.expiredOn')).toBeOnTheScreen();
   });
 
-  it('still blocks a revoked card', () => {
+  it('lets the holder choose a revoked card, with the revoked notice', () => {
     const revoked = credential('revoked');
     revoked.vcMetadata.isRevoked = 'TRUE';
 
@@ -1196,7 +1196,7 @@ describe('Complete-request consent', () => {
     );
     fireEvent.press(screen.getAllByRole('radio')[0]);
 
-    expect(props.onSelectCard).not.toHaveBeenCalled();
+    expect(props.onSelectCard).toHaveBeenCalledWith(docType, 'revoked');
     expect(screen.getByText('request.revokedCard')).toBeOnTheScreen();
   });
 

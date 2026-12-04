@@ -39,8 +39,12 @@ jest.mock('../../components/BannerNotificationContainer', () => ({
   BannerNotificationContainer: () => null,
 }));
 
+const mockBannerNotification = jest.fn();
 jest.mock('../../components/BannerNotification', () => ({
-  BannerNotification: () => null,
+  BannerNotification: (props: Record<string, unknown>) => {
+    mockBannerNotification(props);
+    return null;
+  },
   BannerStatus: {},
 }));
 
@@ -299,6 +303,39 @@ describe('ViewVcModal', () => {
     };
     const {toJSON} = render(<ViewVcModal {...defaultProps} />);
     expect(toJSON()).toMatchSnapshot();
+  });
+
+  it.each([
+    [
+      'suspended',
+      {isRevoked: 'FALSE', isSuspended: true, isExpired: false},
+      'VcVerificationBanner:suspended',
+    ],
+    [
+      'revoked and suspended',
+      {isRevoked: 'TRUE', isSuspended: true, isExpired: false},
+      'VcVerificationBanner:revoked',
+    ],
+    [
+      'expired and suspended',
+      {isRevoked: 'FALSE', isSuspended: true, isExpired: true},
+      'VcVerificationBanner:expired',
+    ],
+  ])('shows the banner message for a %s card', (_case, status, message) => {
+    mockBannerNotification.mockClear();
+    mockViewVcOverrides = {
+      showVerificationStatusBanner: true,
+      verificationStatus: {
+        statusType: 'success',
+        vcType: 'mDL',
+        vcNumber: '123',
+        ...status,
+      },
+    };
+    render(<ViewVcModal {...defaultProps} />);
+    expect(mockBannerNotification).toHaveBeenCalledWith(
+      expect.objectContaining({message}),
+    );
   });
 
   it('should render with verification completed', () => {

@@ -163,7 +163,7 @@ export function MdocPresentationServices(
       },
     prepare: (context: MdocPresentationContext) => async () => {
       if (!context.request) throw new Error('No mdoc request is pending');
-      // Re-read credentials: a card may have been removed or revoked since review.
+      // Re-read credentials: a card may have been removed since review.
       const matches = matchRequest(
         context.request,
         dependencies.getCredentials(),

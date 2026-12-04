@@ -1,9 +1,6 @@
 import {assign, forwardTo, raise, send, SpecialTargets} from 'xstate';
 import {matchRequest} from '../../shared/mdocPresentation/matching';
-import {
-  checkedAvailableElements,
-  isShareableCandidate,
-} from './mdocPresentationGuards';
+import {checkedAvailableElements} from './mdocPresentationGuards';
 import type {
   MdocPresentationContext,
   MdocPresentationDependencies,
@@ -92,11 +89,10 @@ export function MdocPresentationActions(
         event.request,
         dependencies.getCredentials(),
       );
-      // Prefer valid cards, then requested-field coverage, then wallet order. Never select revoked cards.
+      // Prefer valid cards, then requested-field coverage, then wallet order.
       const selection = Object.fromEntries(
         matches.flatMap(documentMatch => {
           const [preferred] = documentMatch.candidates
-            .filter(isShareableCandidate)
             .map((candidate, order) => ({candidate, order}))
             .sort(
               (a, b) =>
@@ -199,9 +195,7 @@ export function MdocPresentationActions(
       );
       if (
         !documentMatch?.candidates.some(
-          candidate =>
-            candidate.vc.vcMetadata.id === event.credentialId &&
-            isShareableCandidate(candidate),
+          candidate => candidate.vc.vcMetadata.id === event.credentialId,
         )
       )
         return {};
