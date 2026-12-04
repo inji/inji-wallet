@@ -10,8 +10,6 @@ public class TestDataReader {
         switch (key) {
             case "externalemail":
                 return "Resident_AddIdentity_ValidParam_smoke_Pos@mosip.net";
-            case "emailsForBackupAndRestore":
-                return UinGenerationUtil.getRandomEmails("Emails.json");
             case "passcode":
                 return "111111";
             case "otp":
@@ -22,8 +20,6 @@ public class TestDataReader {
                 return "8671546927";
             case "revokevid":
                 return "6205860394830280";
-            case "vid":
-                return UinGenerationUtil.getRandomVid();
             case "newaid":
                 return "10001112180007620240217011225";
             case "invalidaid":
@@ -50,20 +46,12 @@ public class TestDataReader {
                 return "01/01/1996";
             case "dateOfBirthForVidEsignet":
                 return "1996/01/01";
-            case "aid":
-                return UinGenerationUtil.getRandomAidData();
             case "emailPassword":
                 return "Hello@98";
             case "denyEmailPassword":
                 return "Hello@988";
-            case "denyEmailId":
-                return UinGenerationUtil.getRandomEmails("EmailsDenyPermission.json");
-            case "noBackupMail":
-                return UinGenerationUtil.getRandomEmails("NoBackupEmails.json");
             case "setExcludedGroups":
                 return "AVT,PVT";
-            case "uin":
-                return UinGenerationUtil.getRandomUin();
             case "uin2":
                 return "2162743612";
             case "uin2FullName":
