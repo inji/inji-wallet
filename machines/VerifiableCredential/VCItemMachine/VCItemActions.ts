@@ -86,7 +86,8 @@ export const VCItemActions = model => {
         const statusType =
           event.response.statusType === BannerStatusType.IN_PROGRESS
             ? BannerStatusType.IN_PROGRESS
-            : event.response.vcMetadata.isVerified
+            : event.response.vcMetadata.isVerified &&
+              !isStatusUndetermined(event.response.vcMetadata)
             ? BannerStatusType.SUCCESS
             : BannerStatusType.ERROR;
         return getVcVerificationDetails(
@@ -99,14 +100,17 @@ export const VCItemActions = model => {
     }),
 
     sendReverificationSuccessToVcMeta: send(
-      (context: any) => ({
-        type: isStatusUndetermined(context.vcMetadata)
-          ? 'REVERIFY_VC_FAILED'
-          : 'REVERIFY_VC_SUCCESS',
-        statusValue: getVcStatus(context.vcMetadata),
-        vcKey: context.vcMetadata.getVcKey(),
-        vcType: context.vcMetadata.credentialType,
-      }),
+      (context: any) => {
+        const isCheckFailed = isStatusUndetermined(context.vcMetadata);
+        return {
+          type: isCheckFailed ? 'REVERIFY_VC_FAILED' : 'REVERIFY_VC_SUCCESS',
+          statusValue: isCheckFailed
+            ? VerificationStatus.PENDING
+            : getVcStatus(context.vcMetadata),
+          vcKey: context.vcMetadata.getVcKey(),
+          vcType: context.vcMetadata.credentialType,
+        };
+      },
       {
         to: (context: any) => context.serviceRefs.vcMeta,
       },

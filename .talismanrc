@@ -316,7 +316,7 @@ fileignoreconfig:
 - filename: components/FaceScanner/LivenessDetection.tsx
   checksum: d4140a42ee9ca0f7c90e490f762d181a723fd9dd20db891cbbe53bfbd8f81632
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemActions.ts
-  checksum: 511f6f95c0491ad16b03236cd7cc3ef5f4a89d336be1a0202f3f0aaf9e29497d
+  checksum: e5816c3c4c75428b4e20545118906dfacffaec5fd0342807377d33d26803f643
 - filename: machines/app.ts
   checksum: 213006107d4507db6cd2453014d03069d27d2c5f7d90f57a897105d429fe6bb3
 - filename: shared/cryptoutil/signFormatConverter.ts
@@ -507,7 +507,7 @@ fileignoreconfig:
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemServices.test.ts
   checksum: 0b744e1826ab31f6895e7b22119e9fd305a3a2be0749091e080614decc183267
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemActions.test.ts
-  checksum: 72d375c678bfee3884d98a06255335664f1ffea56591bd4842ea3e226c86328d
+  checksum: 2e9b6ca170f0942b00ae85fd3a4aec1cf7ad55f6100ccb8693da20068faa5759
 - filename: screens/Home/IntroSlidersScreen.test.tsx
   checksum: 5bdb81b2a5ac70c8572d412a6af6f006c51f76abb8b0dc8daa30a0911fb5f49f
 - filename: screens/AppController.test.ts

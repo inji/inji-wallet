@@ -46,6 +46,11 @@ jest.mock('../../components/BannerNotification', () => ({
     return null;
   },
   BannerStatus: {},
+  BannerStatusType: {
+    IN_PROGRESS: 'inProgress',
+    SUCCESS: 'success',
+    ERROR: 'error',
+  },
 }));
 
 jest.mock('../../components/HelpScreen', () => ({
@@ -346,6 +351,37 @@ describe('ViewVcModal', () => {
       .filter(effect => String(effect).includes('VERIFY'))
       .forEach(effect => effect());
   };
+
+  it.each([
+    [
+      'in progress, even for a card that was revoked before',
+      {statusType: 'inProgress', isRevoked: 'TRUE'},
+      'VcVerificationBanner:inProgress',
+    ],
+    [
+      'unable to verify when a status check could not be determined',
+      {statusType: 'error', isSuspended: 'UNDETERMINED'},
+      'VcVerificationBanner:error',
+    ],
+  ])('shows the %s message', (_case, status, message) => {
+    mockBannerNotification.mockClear();
+    mockViewVcOverrides = {
+      showVerificationStatusBanner: true,
+      verificationStatus: {
+        isVerified: true,
+        isRevoked: 'FALSE',
+        isSuspended: 'FALSE',
+        isExpired: false,
+        vcType: 'mDL',
+        vcNumber: '123',
+        ...status,
+      },
+    };
+    render(<ViewVcModal {...defaultProps} />);
+    expect(mockBannerNotification).toHaveBeenCalledWith(
+      expect.objectContaining({message}),
+    );
+  });
 
   it.each([
     ['revocation', {isRevoked: 'UNDETERMINED', isSuspended: 'FALSE'}],

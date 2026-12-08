@@ -392,6 +392,38 @@ describe('VCItemActions', () => {
       );
     });
 
+    it.each([
+      ['revocation', {isRevoked: 'undetermined', isSuspended: 'false'}],
+      ['suspension', {isRevoked: 'false', isSuspended: 'undetermined'}],
+    ])(
+      'uses ERROR when verified but the %s check could not be determined',
+      (_case, status) => {
+        const {getVcVerificationDetails} = jest.requireMock(
+          '../../../shared/openId4VCI/Utils',
+        );
+        getVcVerificationDetails.mockClear();
+        const fn = actions.setVerificationStatus.assignment.verificationStatus;
+        const ctx = {
+          vcMetadata: {},
+          verifiableCredential: {},
+          wellknownResponse: {},
+        };
+        const evt = {
+          response: {
+            statusType: 'other',
+            vcMetadata: {isVerified: true, ...status},
+          },
+        };
+        fn(ctx, evt);
+        expect(getVcVerificationDetails).toHaveBeenCalledWith(
+          'error',
+          expect.anything(),
+          expect.anything(),
+          expect.anything(),
+        );
+      },
+    );
+
     it('uses ERROR when not in progress and not verified', () => {
       const {
         getVcVerificationDetails,
@@ -848,6 +880,25 @@ describe('VCItemActions', () => {
       };
       const result = evtFn(ctx);
       expect(result.statusValue).toBe('SUSPENDED');
+    });
+
+    it('returns PENDING for a failed check even when revocation is confirmed', () => {
+      const action = actions.sendReverificationSuccessToVcMeta;
+      const evtFn = action.event;
+      const ctx = {
+        vcMetadata: {
+          id: 'v1',
+          isRevoked: 'true',
+          isSuspended: 'undetermined',
+          isExpired: false,
+          isVerified: true,
+          credentialType: 'ct',
+          getVcKey: () => 'vc-key',
+        },
+      };
+      const result = evtFn(ctx);
+      expect(result.type).toBe('REVERIFY_VC_FAILED');
+      expect(result.statusValue).toBe('PENDING');
     });
 
     it('returns REVERIFY_VC_FAILED when the suspension check failed', () => {

@@ -9,7 +9,10 @@ import {OtpVerificationModal} from './MyVcs/OtpVerificationModal';
 import {BindingVcWarningOverlay} from './MyVcs/BindingVcWarningOverlay';
 import {VcDetailsContainer} from '../../components/VC/VcDetailsContainer';
 import {TelemetryConstants} from '../../shared/telemetry/TelemetryConstants';
-import {BannerNotificationContainer} from '../../components/BannerNotificationContainer';
+import {
+  BannerNotificationContainer,
+  vcVerificationBannerDetails,
+} from '../../components/BannerNotificationContainer';
 import {Theme} from '../../components/ui/styleUtils';
 import {HelpScreen} from '../../components/HelpScreen';
 import {Pressable, View} from 'react-native';
@@ -30,6 +33,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   BannerNotification,
   BannerStatus,
+  BannerStatusType,
 } from '../../components/BannerNotification';
 import {VCProcessor} from '../../components/VC/common/VCProcessor';
 import {HelpIcon} from '../../components/ui/HelpIcon';
@@ -37,20 +41,26 @@ import {useCredentialSvg} from '../../shared/vcRenderer/useCredentialSvg';
 import {getVcStatus, isStatusUndetermined} from '../../shared/vcStatus';
 import {VerificationStatus} from '../../shared/Utils';
 
+function getVerificationBannerMessage(
+  verificationStatus?: vcVerificationBannerDetails,
+): string | undefined {
+  if (verificationStatus?.statusType === BannerStatusType.IN_PROGRESS) {
+    return verificationStatus.statusType;
+  }
+  const vcStatus = verificationStatus && getVcStatus(verificationStatus);
+  if (vcStatus === VerificationStatus.REVOKED) return 'revoked';
+  if (vcStatus === VerificationStatus.SUSPENDED) return 'suspended';
+  if (vcStatus === VerificationStatus.EXPIRED) return 'expired';
+  return verificationStatus?.statusType;
+}
+
 export const ViewVcModal: React.FC<ViewVcModalProps> = props => {
   const {t} = useTranslation('ViewVcModal');
   const controller = useViewVcModal(props);
   const profileImage = controller.verifiableCredentialData.face;
   const verificationStatus = controller.verificationStatus;
-  const vcStatus = verificationStatus && getVcStatus(verificationStatus);
   const verificationStatusMessage =
-    vcStatus === VerificationStatus.REVOKED
-      ? 'revoked'
-      : vcStatus === VerificationStatus.SUSPENDED
-      ? 'suspended'
-      : vcStatus === VerificationStatus.EXPIRED
-      ? 'expired'
-      : verificationStatus?.statusType;
+    getVerificationBannerMessage(verificationStatus);
   const [verifiableCredential, setVerifiableCredential] = useState(null);
   useEffect(() => {
     async function processVC() {
