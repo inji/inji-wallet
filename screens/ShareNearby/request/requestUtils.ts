@@ -11,6 +11,8 @@ import type {ReaderTrust} from '../../../shared/mdocPresentation/types';
 import type {VerifiableCredential} from '../../../machines/VerifiableCredential/VCMetaMachine/vc';
 import {format} from 'date-fns';
 import {knownDocTypeName} from '../../../shared/mdocDocTypeNames';
+import {VerificationStatus} from '../../../shared/Utils';
+import {getVcStatus} from '../../../shared/vcStatus';
 
 export function getRequestedElements(
   documentMatch: MdocDocumentMatch,
@@ -174,4 +176,22 @@ export function getCardExpiryDate(
   return date && !isNaN(date.getTime())
     ? format(date, 'd MMM yyyy')
     : undefined;
+}
+
+export function hasCardChoices(candidates: MdocCandidate[]): boolean {
+  return candidates.length > 1;
+}
+
+export function getCardStatus(candidate: MdocCandidate): VerificationStatus {
+  return getVcStatus(candidate.vc.vcMetadata);
+}
+
+export function getCardStatusLabel(
+  status: VerificationStatus,
+): string | undefined {
+  if (status === VerificationStatus.REVOKED) return 'request.revokedCard';
+  if (status === VerificationStatus.SUSPENDED) return 'request.suspendedCard';
+  if (status === VerificationStatus.PENDING) return 'request.pendingCard';
+  if (status === VerificationStatus.EXPIRED) return 'request.expiredBadge';
+  return undefined;
 }

@@ -29,7 +29,13 @@ const request: MdocRequest = {
 const vc = (id = 'one', type = docType): VC =>
   ({
     lastVerifiedOn: 0,
-    vcMetadata: {id, format: 'mso_mdoc', isExpired: false, isRevoked: 'FALSE'},
+    vcMetadata: {
+      id,
+      format: 'mso_mdoc',
+      isVerified: true,
+      isExpired: false,
+      isRevoked: 'FALSE',
+    },
     verifiableCredential: {
       credential: 'unfiltered',
       processedCredential: {
@@ -498,6 +504,45 @@ describe('mdoc presentation machine', () => {
     expect(flow.service.state.context.selection[docType]).toBe('two');
   });
 
+  it('preselects cards in the order valid, pending, expired, suspended, revoked', () => {
+    const revoked = vc('revoked');
+    revoked.vcMetadata.isRevoked = 'TRUE';
+    const suspended = vc('suspended');
+    suspended.vcMetadata.isSuspended = 'TRUE';
+    const expired = vc('expired');
+    expired.vcMetadata.isExpired = true;
+    const pending = vc('pending');
+    pending.vcMetadata.isRevoked = 'UNDETERMINED';
+    const valid = vc('valid');
+    const cards = [revoked, suspended, expired, pending, valid];
+
+    const preselected = cards.map((_, index) => {
+      const flow = start(cards.slice(0, cards.length - index));
+      void flow.callbacks().onRequest(request);
+      return flow.service.state.context.selection[docType];
+    });
+
+    expect(preselected).toEqual([
+      'valid',
+      'pending',
+      'expired',
+      'suspended',
+      'revoked',
+    ]);
+  });
+
+  it('preselects an expired card over a revoked one that has not expired', () => {
+    const revoked = vc('revoked');
+    revoked.vcMetadata.isRevoked = 'TRUE';
+    const expired = vc('expired');
+    expired.vcMetadata.isExpired = true;
+    const flow = start([revoked, expired]);
+
+    void flow.callbacks().onRequest(request);
+
+    expect(flow.service.state.context.selection[docType]).toBe('expired');
+  });
+
   it('preselects a revoked card when it is the only matching card', () => {
     const revoked = vc('one');
     revoked.vcMetadata.isRevoked = 'TRUE';
@@ -511,6 +556,30 @@ describe('mdoc presentation machine', () => {
   it('lets the holder share a revoked card', async () => {
     const card = vc();
     card.vcMetadata.isRevoked = 'TRUE';
+    const flow = start([card]);
+    void flow.callbacks().onRequest(request);
+
+    flow.service.send('SHARE');
+    await settle();
+
+    expect(flow.prepareMdocForSharing).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the holder share a suspended card', async () => {
+    const card = vc();
+    card.vcMetadata.isSuspended = 'TRUE';
+    const flow = start([card]);
+    void flow.callbacks().onRequest(request);
+
+    flow.service.send('SHARE');
+    await settle();
+
+    expect(flow.prepareMdocForSharing).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the holder share a card whose status is pending', async () => {
+    const card = vc();
+    card.vcMetadata.isRevoked = 'UNDETERMINED';
     const flow = start([card]);
     void flow.callbacks().onRequest(request);
 

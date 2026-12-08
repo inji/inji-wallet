@@ -17,6 +17,8 @@ import {
 } from './mdocPresentationModel';
 import {getPresentationOutcome} from './mdocPresentationServices';
 import {MdocProgress} from '../../shared/mdocPresentation/types';
+import {VerificationStatus} from '../../shared/Utils';
+import {getVcStatus} from '../../shared/vcStatus';
 
 const SENT_RESPONSE_LOG_TYPE: Partial<Record<MdocOutcome, MdocShareLogType>> = {
   shared: 'SHARED',
@@ -89,15 +91,27 @@ export function MdocPresentationActions(
         event.request,
         dependencies.getCredentials(),
       );
-      // Prefer valid cards, then requested-field coverage, then wallet order.
+      const statusPreference = [
+        VerificationStatus.VALID,
+        VerificationStatus.PENDING,
+        VerificationStatus.EXPIRED,
+        VerificationStatus.SUSPENDED,
+        VerificationStatus.REVOKED,
+      ];
+      // Prefer cards by statusPreference, then requested-field coverage, then wallet order.
       const selection = Object.fromEntries(
         matches.flatMap(documentMatch => {
           const [preferred] = documentMatch.candidates
-            .map((candidate, order) => ({candidate, order}))
+            .map((candidate, order) => ({
+              candidate,
+              order,
+              statusRank: statusPreference.indexOf(
+                getVcStatus(candidate.vc.vcMetadata),
+              ),
+            }))
             .sort(
               (a, b) =>
-                Number(a.candidate.vc.vcMetadata.isExpired) -
-                  Number(b.candidate.vc.vcMetadata.isExpired) ||
+                a.statusRank - b.statusRank ||
                 b.candidate.availableElements.length -
                   a.candidate.availableElements.length ||
                 a.order - b.order,

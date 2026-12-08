@@ -113,7 +113,9 @@ async function verifyCredentialForIos(
       credentialFormat,
     );
     verificationResponse.isRevoked = await checkIsStatusRevoked(statusArray);
-    verificationResponse.isSuspended = checkIsStatusSuspended(statusArray);
+    verificationResponse.isSuspended = await checkIsStatusSuspended(
+      statusArray,
+    );
   }
   return verificationResponse;
 }
@@ -202,7 +204,9 @@ async function handleVcVerifierResponse(
       verificationMessage: verificationResult.verificationMessage,
       verificationErrorCode: verificationResult.verificationErrorCode,
       isRevoked: isRevoked,
-      isSuspended: checkIsStatusSuspended(verificationResult.credentialStatus),
+      isSuspended: await checkIsStatusSuspended(
+        verificationResult.credentialStatus,
+      ),
     };
   } catch (error) {
     console.error(
@@ -267,9 +271,9 @@ export async function checkIsStatusRevoked(
   return StatusCheckState.TRUE;
 }
 
-export function checkIsStatusSuspended(
+export async function checkIsStatusSuspended(
   vcStatus: Record<string, CredentialStatusResult>,
-): StatusCheckStateType {
+): Promise<StatusCheckStateType> {
   const suspensionStatus = vcStatus?.['suspension'];
   if (!suspensionStatus || suspensionStatus.isValid) {
     return StatusCheckState.FALSE;
