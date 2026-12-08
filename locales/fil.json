@@ -1497,6 +1497,7 @@
       "noMatch": "Walang card sa iyong wallet na may mga detalyeng hinihingi para sa dokumentong ito. Maaari mong tanggihan ang request na ito.",
       "notOnCard": "Wala sa iyong card, kaya hindi ito maibabahagi",
       "revokedCard": "Ang card ay permanenteng binawi ng issuer. Maaari pa rin itong ibahagi, ngunit hindi maa-access ang mga serbisyo ng verifier gamit ang card na ito.",
+      "suspendedCard": "Ang card ay pansamantalang sinuspinde ng issuer. Maaari pa rin itong ibahagi, ngunit hindi maa-access ang mga serbisyo ng verifier gamit ang card na ito.",
       "expires": "Matatapos ang session sa loob ng",
       "expiring": "Natatapos ang session…",
       "prepareError": "Hindi namin naihanda ang mga napiling detalye. Walang naipadala. Subukang muli o tanggihan.",

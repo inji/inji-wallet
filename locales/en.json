@@ -1531,6 +1531,7 @@
       "noMatch": "No card in your wallet has the details requested for this document. You can decline this request.",
       "notOnCard": "Not on your card, so they won't be shared",
       "revokedCard": "The card has been permanently revoked by the issuer. It can still be shared, but services from the verifier cannot be accessed using this card.",
+      "suspendedCard": "The card has been temporarily suspended by the issuer. It can still be shared, but services from the verifier cannot be accessed using this card.",
       "expires": "Session ends in",
       "expiring": "Session ending…",
       "prepareError": "We couldn't prepare the selected details. Nothing has been sent. Try again or decline.",

@@ -211,12 +211,14 @@ describe('shared/vcjs/verifyCredential', () => {
         {suspension: {isValid: false, error: fetchError}},
         'UNDETERMINED',
       ],
-    ])('returns %s -> %s', (_case, vcStatus, expected) => {
-      expect(checkIsStatusSuspended(vcStatus as StatusMap)).toBe(expected);
+    ])('returns %s -> %s', async (_case, vcStatus, expected) => {
+      expect(await checkIsStatusSuspended(vcStatus as StatusMap)).toBe(
+        expected,
+      );
     });
 
-    it('returns FALSE for a null status', () => {
-      expect(checkIsStatusSuspended(null as unknown as StatusMap)).toBe(
+    it('returns FALSE for a null status', async () => {
+      expect(await checkIsStatusSuspended(null as unknown as StatusMap)).toBe(
         'FALSE',
       );
     });

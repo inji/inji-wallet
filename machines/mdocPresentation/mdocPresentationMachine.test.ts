@@ -520,6 +520,18 @@ describe('mdoc presentation machine', () => {
     expect(flow.prepareMdocForSharing).toHaveBeenCalledTimes(1);
   });
 
+  it('lets the holder share a suspended card', async () => {
+    const card = vc();
+    card.vcMetadata.isSuspended = 'TRUE';
+    const flow = start([card]);
+    void flow.callbacks().onRequest(request);
+
+    flow.service.send('SHARE');
+    await settle();
+
+    expect(flow.prepareMdocForSharing).toHaveBeenCalledTimes(1);
+  });
+
   it('lets the holder share an expired card, as design frame 37 allows', async () => {
     const card = vc();
     card.vcMetadata.isExpired = true;

@@ -4,7 +4,10 @@ import {View} from 'react-native';
 import {Checkbox} from '../../../components/ui/checkbox/Checkbox';
 import {useTranslation} from 'react-i18next';
 import {Text} from '../../../components/ui';
-import {isRevokedCandidate} from '../../../machines/mdocPresentation/mdocPresentationGuards';
+import {
+  isRevokedCandidate,
+  isSuspendedCandidate,
+} from '../../../machines/mdocPresentation/mdocPresentationGuards';
 import type {MdocCandidate} from '../../../shared/mdocPresentation/matching';
 import type {SelectCard} from './types';
 import {getIssuerLabel} from './requestUtils';
@@ -35,10 +38,13 @@ export function CardChoices({
       {candidates.map(candidate => {
         const cardMetadata = candidate.vc.vcMetadata;
         const isRevoked = isRevokedCandidate(candidate);
+        const isSuspended = isSuspendedCandidate(candidate);
         const cardTitle = cardMetadata.credentialType;
         const issuerLabel = getIssuerLabel(candidate);
         const statusLabel = isRevoked
           ? t('request.revokedCard')
+          : isSuspended
+          ? t('request.suspendedCard')
           : cardMetadata.isExpired
           ? t('request.expiredBadge')
           : undefined;
@@ -72,6 +78,10 @@ export function CardChoices({
                   ) : null}
                   {isRevoked ? (
                     <Text style={styles.small}>{t('request.revokedCard')}</Text>
+                  ) : isSuspended ? (
+                    <Text style={styles.small}>
+                      {t('request.suspendedCard')}
+                    </Text>
                   ) : (
                     cardMetadata.isExpired && (
                       <Text style={[styles.small, reviewStyles.expiredText]}>

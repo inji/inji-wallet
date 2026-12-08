@@ -174,10 +174,11 @@ iOS 13; iOS CBOR uses the SwiftCBOR fork already used by Pixelpass.
 `docType`. A card is offered when it holds at least one requested element; requested elements
 it lacks are shown as "not on your card" and never sent.
 
-**B2. Expired and revoked cards.** Expired cards can be shared with a warning naming the expiry
-date (the reader sees the MSO validity anyway). Cards marked revoked by the status list check
-can also be selected and shared, with a notice that the verifier's services cannot be accessed
-with the card; the verifier decides. Suspension and not-yet-valid cards are not handled separately.
+**B2. Expired, revoked and suspended cards.** Expired cards can be shared with a warning naming the
+expiry date (the reader sees the MSO validity anyway). Cards marked revoked or suspended by the
+status list check can also be selected and shared, with a notice that the verifier's services
+cannot be accessed with the card; the verifier decides. Not-yet-valid cards are not handled
+separately.
 
 **B3. Selection.** One card is preselected per requested document: a valid card before an
 expired one, then the card holding the most requested elements, then wallet order. Every

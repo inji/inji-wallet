@@ -43,6 +43,10 @@ export function isRevokedCandidate(candidate: MdocCandidate): boolean {
   return candidate.vc.vcMetadata.isRevoked === 'TRUE';
 }
 
+export function isSuspendedCandidate(candidate: MdocCandidate): boolean {
+  return candidate.vc.vcMetadata.isSuspended === 'TRUE';
+}
+
 /**
  * One shareable card selected per docType, with at least one ticked detail that the card holds
  * (ticked details missing from the card do not count).
