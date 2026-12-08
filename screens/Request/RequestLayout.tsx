@@ -1,7 +1,6 @@
 import React from 'react';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {useTranslation} from 'react-i18next';
-import {HeaderBackButton} from '@react-navigation/elements';
 import {RequestScreen} from './RequestScreen';
 import {useRequestLayout} from './RequestLayoutController';
 import {Message} from '../../components/Message';
@@ -14,7 +13,6 @@ import {BannerNotificationContainer} from '../../components/BannerNotificationCo
 import {SharingStatusModal} from '../Scan/SharingStatusModal';
 import {SvgImage} from '../../components/ui/svg';
 import {I18nManager} from 'react-native';
-import {Theme} from '../../components/ui/styleUtils';
 import LinearGradient from 'react-native-linear-gradient';
 import {BackButton} from '../../components/ui/backButton/BackButton';
 
@@ -49,22 +47,18 @@ export const RequestLayout: React.FC = () => {
               title: t('incomingVc'),
               headerLeft: () =>
                 !I18nManager.isRTL && (
-                  <HeaderBackButton
+                  <BackButton
                     onPress={() => {
                       controller.RESET();
                     }}
-                    style={Theme.Styles.IconContainer}
-                    tintColor={Theme.Colors.Icon}
                   />
                 ),
               headerRight: () =>
                 I18nManager.isRTL && (
-                  <HeaderBackButton
+                  <BackButton
                     onPress={() => {
                       controller.RESET();
                     }}
-                    style={Theme.Styles.IconContainer}
-                    tintColor={Theme.Colors.Icon}
                   />
                 ),
             }}
