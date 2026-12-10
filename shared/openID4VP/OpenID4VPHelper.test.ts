@@ -27,6 +27,7 @@ const mockGetAllConfigurations = jest.fn(
     openid4vpClientValidation: string;
     openid4vpWalletConfig?: string | null;
     openid4vpVerifierTrustAnchors?: string;
+    openid4vpSkipResponseUriHostMatch?: string;
   }> =>
     Promise.resolve({
       openid4vpClientValidation: 'false',
@@ -71,6 +72,7 @@ describe('OpenID4VPHelper', () => {
       expect(result).toEqual({
         ...defaultWalletConfig,
         verifier_trust_anchors: [],
+        skip_response_uri_host_match: false,
       });
     });
 
@@ -84,6 +86,7 @@ describe('OpenID4VPHelper', () => {
         name: 'test-wallet',
         validate_trusted_verifier: true,
         verifier_trust_anchors: [],
+        skip_response_uri_host_match: false,
         trusted_verifiers: [],
       });
     });
@@ -117,6 +120,7 @@ describe('OpenID4VPHelper', () => {
         name: 'test-wallet',
         validate_trusted_verifier: true,
         verifier_trust_anchors: [],
+        skip_response_uri_host_match: false,
         trusted_verifiers: mockVerifiers,
       });
       expect(mockFetchTrustedVerifiersList).toHaveBeenCalled();
@@ -156,6 +160,35 @@ describe('OpenID4VPHelper', () => {
       const result = await getWalletConfig();
 
       expect(result.verifier_trust_anchors).toEqual([]);
+    });
+
+    it('skips the x509_san_dns response_uri host match when the server configuration enables it', async () => {
+      mockGetAllConfigurations.mockResolvedValue({
+        openid4vpClientValidation: 'true',
+        openid4vpSkipResponseUriHostMatch: 'true',
+      });
+
+      const result = await getWalletConfig();
+
+      expect(result.skip_response_uri_host_match).toBe(true);
+    });
+
+    it('keeps the x509_san_dns response_uri host match when the server configuration does not enable it', async () => {
+      for (const openid4vpSkipResponseUriHostMatch of [
+        'false',
+        'TRUE',
+        '',
+        undefined,
+      ]) {
+        mockGetAllConfigurations.mockResolvedValue({
+          openid4vpClientValidation: 'true',
+          openid4vpSkipResponseUriHostMatch,
+        });
+
+        const result = await getWalletConfig();
+
+        expect(result.skip_response_uri_host_match).toBe(false);
+      }
     });
   });
 

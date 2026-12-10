@@ -32,12 +32,13 @@ describe('defaultWalletConfig', () => {
     });
   });
 
-  it('supports redirect_uri, decentralized_identifier, pre-registered and x509_hash client_id prefixes', () => {
+  it('supports redirect_uri, decentralized_identifier, pre-registered, x509_hash and x509_san_dns client_id prefixes', () => {
     expect(defaultWalletConfig.client_id_prefixes_supported).toEqual([
       'redirect_uri',
       'decentralized_identifier',
       'pre-registered',
       'x509_hash',
+      'x509_san_dns',
     ]);
   });
 

@@ -35,6 +35,8 @@ export async function getWalletConfig() {
     verifierTrustAnchors.every(trustAnchor => typeof trustAnchor === 'string')
       ? verifierTrustAnchors
       : [];
+  walletConfig['skip_response_uri_host_match'] =
+    config.openid4vpSkipResponseUriHostMatch === 'true';
 
   try {
     const trustedVerifiersResponse =

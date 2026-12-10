@@ -22,6 +22,7 @@ export const defaultWalletConfig = {
     'decentralized_identifier',
     'pre-registered',
     'x509_hash',
+    'x509_san_dns',
   ],
   request_object_signing_alg_values_supported: ['EdDSA', 'ES256'],
   authorization_encryption_alg_values_supported: ['ECDH-ES'],

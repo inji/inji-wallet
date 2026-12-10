@@ -284,8 +284,7 @@ fileignoreconfig:
 - filename: android/app/src/main/java/io/mosip/residentapp/InjiVciClientModule.java
   checksum: 17f55840bab193bc353034445ba4fce53e1ce466e95f616c15a1351f8d2f23bc
 - filename: ios/Inji.xcworkspace/xcshareddata/swiftpm/Package.resolved
-  checksum: 3e0cab407caf19f277ff5942907d9e67c85847d5bf80003c0d54e17473a70bb3
-  checksum: f916e0ccab422199540dfd27f963fc18873c3b36f642d0c8e370687b634450a1
+  checksum: 4c74e912dd661df4be31eb3e4dcc6efd7ab5fe6d9b2ee38f1ae836ba93e69a24
 - filename: injitest/src/main/resources/Vids.json
   checksum: 8bcffed7a6dd565ae695e1b29de0655e10bd5c5420af2718defd593a687b8817
 - filename: injitest/src/main/java/inji/utils/UpdateNetworkSettings.java
