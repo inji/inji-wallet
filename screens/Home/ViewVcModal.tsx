@@ -1,52 +1,66 @@
-import React, { useEffect, useState } from 'react';
-import { Row } from '../../components/ui';
-import { Modal } from '../../components/ui/Modal';
-import { MessageOverlay } from '../../components/MessageOverlay';
-import { ToastItem } from '../../components/ui/ToastItem';
-import { useViewVcModal, ViewVcModalProps } from './ViewVcModalController';
-import { useTranslation } from 'react-i18next';
-import { OtpVerificationModal } from './MyVcs/OtpVerificationModal';
-import { BindingVcWarningOverlay } from './MyVcs/BindingVcWarningOverlay';
-import { VcDetailsContainer } from '../../components/VC/VcDetailsContainer';
-import { TelemetryConstants } from '../../shared/telemetry/TelemetryConstants';
-import { BannerNotificationContainer } from '../../components/BannerNotificationContainer';
-import { Theme } from '../../components/ui/styleUtils';
-import { HelpScreen } from '../../components/HelpScreen';
-import { Pressable, View } from 'react-native';
-import { KebabPopUp } from '../../components/KebabPopUp';
-import { SvgImage } from '../../components/ui/svg';
-import { VCMetadata } from '../../shared/VCMetadata';
-import { WalletBinding } from './MyVcs/WalletBinding';
-import { RemoveVcWarningOverlay } from './MyVcs/RemoveVcWarningOverlay';
-import { HistoryTab } from './MyVcs/HistoryTab';
-import { getDetailedViewFields } from '../../shared/openId4VCI/Utils';
+import React, {useEffect, useState} from 'react';
+import {Row} from '../../components/ui';
+import {Modal} from '../../components/ui/Modal';
+import {MessageOverlay} from '../../components/MessageOverlay';
+import {ToastItem} from '../../components/ui/ToastItem';
+import {useViewVcModal, ViewVcModalProps} from './ViewVcModalController';
+import {useTranslation} from 'react-i18next';
+import {OtpVerificationModal} from './MyVcs/OtpVerificationModal';
+import {BindingVcWarningOverlay} from './MyVcs/BindingVcWarningOverlay';
+import {VcDetailsContainer} from '../../components/VC/VcDetailsContainer';
+import {TelemetryConstants} from '../../shared/telemetry/TelemetryConstants';
+import {
+  BannerNotificationContainer,
+  vcVerificationBannerDetails,
+} from '../../components/BannerNotificationContainer';
+import {Theme} from '../../components/ui/styleUtils';
+import {HelpScreen} from '../../components/HelpScreen';
+import {Pressable, View} from 'react-native';
+import {KebabPopUp} from '../../components/KebabPopUp';
+import {SvgImage} from '../../components/ui/svg';
+import {VCMetadata} from '../../shared/VCMetadata';
+import {WalletBinding} from './MyVcs/WalletBinding';
+import {RemoveVcWarningOverlay} from './MyVcs/RemoveVcWarningOverlay';
+import {HistoryTab} from './MyVcs/HistoryTab';
+import {getDetailedViewFields} from '../../shared/openId4VCI/Utils';
 import {
   DETAIL_VIEW_DEFAULT_FIELDS,
   isVCLoaded,
 } from '../../components/VC/common/VCUtils';
-import { ActivityIndicator } from '../../components/ui/ActivityIndicator';
+import {ActivityIndicator} from '../../components/ui/ActivityIndicator';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   BannerNotification,
   BannerStatus,
+  BannerStatusType,
 } from '../../components/BannerNotification';
-import { VCProcessor } from '../../components/VC/common/VCProcessor';
-import { HelpIcon } from '../../components/ui/HelpIcon';
+import {VCProcessor} from '../../components/VC/common/VCProcessor';
+import {HelpIcon} from '../../components/ui/HelpIcon';
 import {useCredentialSvg} from '../../shared/vcRenderer/useCredentialSvg';
-import { RevocationStatus } from '../../shared/vcVerifier/VcVerifier';
+import {getVcStatus, isStatusUndetermined} from '../../shared/vcStatus';
+import {VerificationStatus} from '../../shared/Utils';
+
+function getVerificationBannerMessage(
+  verificationStatus?: vcVerificationBannerDetails,
+): string | undefined {
+  if (verificationStatus?.statusType === BannerStatusType.IN_PROGRESS) {
+    return verificationStatus.statusType;
+  }
+  const vcStatus = verificationStatus && getVcStatus(verificationStatus);
+  if (vcStatus === VerificationStatus.REVOKED) return 'revoked';
+  if (vcStatus === VerificationStatus.SUSPENDED) return 'suspended';
+  if (vcStatus === VerificationStatus.EXPIRED) return 'expired';
+  return verificationStatus?.statusType;
+}
 
 export const ViewVcModal: React.FC<ViewVcModalProps> = props => {
-  const { t } = useTranslation('ViewVcModal');
+  const {t} = useTranslation('ViewVcModal');
   const controller = useViewVcModal(props);
   const profileImage = controller.verifiableCredentialData.face;
   const verificationStatus = controller.verificationStatus;
   const verificationStatusMessage =
-    controller.verificationStatus?.isRevoked == RevocationStatus.TRUE
-      ? 'revoked'
-      : controller.verificationStatus?.isExpired
-        ? 'expired'
-        : controller.verificationStatus?.statusType;
+    getVerificationBannerMessage(verificationStatus);
   const [verifiableCredential, setVerifiableCredential] = useState(null);
   useEffect(() => {
     async function processVC() {
@@ -67,7 +81,8 @@ export const ViewVcModal: React.FC<ViewVcModalProps> = props => {
       controller.SHOW_VERIFICATION_STATUS_BANNER();
     }
     if (
-      (!controller.verifiableCredentialData.vcMetadata.isVerified || controller.verifiableCredentialData.vcMetadata.isRevoked === RevocationStatus.UNDETERMINED) &&
+      (!controller.verifiableCredentialData.vcMetadata.isVerified ||
+        isStatusUndetermined(controller.verifiableCredentialData.vcMetadata)) &&
       !controller.isVerificationInProgress
     ) {
       props.vcItemActor.send({type: 'VERIFY'});

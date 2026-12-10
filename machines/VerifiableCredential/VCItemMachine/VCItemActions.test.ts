@@ -10,6 +10,7 @@ jest.mock('../../../shared/Utils', () => ({
     REVOKED: 'REVOKED',
     EXPIRED: 'EXPIRED',
     PENDING: 'PENDING',
+    SUSPENDED: 'SUSPENDED',
   },
 }));
 jest.mock('../../store', () => ({
@@ -104,7 +105,7 @@ jest.mock('../../../components/ActivityLogEvent', () => ({
   VCActivityLog: {getLogFromObject: jest.fn(obj => obj)},
 }));
 jest.mock('../../../shared/vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {
+  StatusCheckState: {
     FALSE: 'false',
     TRUE: 'true',
     UNDETERMINED: 'undetermined',
@@ -112,6 +113,7 @@ jest.mock('../../../shared/vcVerifier/VcVerifier', () => ({
 }));
 
 import {VCItemActions} from './VCItemActions';
+import {ActivityLogEvents} from '../../activityLog';
 
 describe('VCItemActions', () => {
   const mockModel = {
@@ -273,6 +275,53 @@ describe('VCItemActions', () => {
       const result = fn(ctx, evt);
       expect(result.statusChangedDuringVerification).toBe(false);
     });
+
+    it('copies isSuspended and tracks a suspension-only status change', () => {
+      const fn = actions.setIsVerified.assignment;
+      const ctx = {
+        vcMetadata: {
+          id: 'v1',
+          isVerified: true,
+          isRevoked: 'false',
+          isSuspended: 'false',
+          isExpired: false,
+        },
+      };
+      const evt = {
+        data: {
+          isRevoked: 'false',
+          isSuspended: 'true',
+          verificationErrorCode: 'none',
+        },
+      };
+      const result = fn(ctx, evt);
+      expect(result.vcMetadata.isSuspended).toBe('true');
+      expect(result.vcMetadata.isRevoked).toBe('false');
+      expect(result.statusChangedDuringVerification).toBe(true);
+    });
+
+    it('tracks a status change when the suspension is lifted', () => {
+      const fn = actions.setIsVerified.assignment;
+      const ctx = {
+        vcMetadata: {
+          id: 'v1',
+          isVerified: true,
+          isRevoked: 'false',
+          isSuspended: 'true',
+          isExpired: false,
+        },
+      };
+      const evt = {
+        data: {
+          isRevoked: 'false',
+          isSuspended: 'false',
+          verificationErrorCode: 'none',
+        },
+      };
+      const result = fn(ctx, evt);
+      expect(result.vcMetadata.isSuspended).toBe('false');
+      expect(result.statusChangedDuringVerification).toBe(true);
+    });
   });
 
   describe('resetIsVerified', () => {
@@ -289,6 +338,7 @@ describe('VCItemActions', () => {
       const result = fn(ctx, {} as any);
       expect(result.vcMetadata.isVerified).toBe(false);
       expect(result.vcMetadata.isRevoked).toBe('false');
+      expect(result.vcMetadata.isSuspended).toBe('false');
       expect(result.vcMetadata.isExpired).toBe(false);
       expect(result.statusChangedDuringVerification).toBe(true);
     });
@@ -341,6 +391,38 @@ describe('VCItemActions', () => {
         expect.anything(),
       );
     });
+
+    it.each([
+      ['revocation', {isRevoked: 'undetermined', isSuspended: 'false'}],
+      ['suspension', {isRevoked: 'false', isSuspended: 'undetermined'}],
+    ])(
+      'uses ERROR when verified but the %s check could not be determined',
+      (_case, status) => {
+        const {getVcVerificationDetails} = jest.requireMock(
+          '../../../shared/openId4VCI/Utils',
+        );
+        getVcVerificationDetails.mockClear();
+        const fn = actions.setVerificationStatus.assignment.verificationStatus;
+        const ctx = {
+          vcMetadata: {},
+          verifiableCredential: {},
+          wellknownResponse: {},
+        };
+        const evt = {
+          response: {
+            statusType: 'other',
+            vcMetadata: {isVerified: true, ...status},
+          },
+        };
+        fn(ctx, evt);
+        expect(getVcVerificationDetails).toHaveBeenCalledWith(
+          'error',
+          expect.anything(),
+          expect.anything(),
+          expect.anything(),
+        );
+      },
+    );
 
     it('uses ERROR when not in progress and not verified', () => {
       const {
@@ -761,6 +843,119 @@ describe('VCItemActions', () => {
       };
       const result = evtFn(ctx);
       expect(result.statusValue).toBe('EXPIRED');
+    });
+
+    it('returns SUSPENDED status and REVERIFY_VC_SUCCESS when suspended', () => {
+      const action = actions.sendReverificationSuccessToVcMeta;
+      const evtFn = action.event;
+      const ctx = {
+        vcMetadata: {
+          id: 'v1',
+          isRevoked: 'false',
+          isSuspended: 'true',
+          isExpired: false,
+          isVerified: true,
+          credentialType: 'ct',
+          getVcKey: () => 'vc-key',
+        },
+      };
+      const result = evtFn(ctx);
+      expect(result.type).toBe('REVERIFY_VC_SUCCESS');
+      expect(result.statusValue).toBe('SUSPENDED');
+    });
+
+    it('returns SUSPENDED over EXPIRED when expired and suspended', () => {
+      const action = actions.sendReverificationSuccessToVcMeta;
+      const evtFn = action.event;
+      const ctx = {
+        vcMetadata: {
+          id: 'v1',
+          isRevoked: 'false',
+          isSuspended: 'true',
+          isExpired: true,
+          isVerified: true,
+          credentialType: 'ct',
+          getVcKey: () => 'vc-key',
+        },
+      };
+      const result = evtFn(ctx);
+      expect(result.statusValue).toBe('SUSPENDED');
+    });
+
+    it('returns PENDING for a failed check even when revocation is confirmed', () => {
+      const action = actions.sendReverificationSuccessToVcMeta;
+      const evtFn = action.event;
+      const ctx = {
+        vcMetadata: {
+          id: 'v1',
+          isRevoked: 'true',
+          isSuspended: 'undetermined',
+          isExpired: false,
+          isVerified: true,
+          credentialType: 'ct',
+          getVcKey: () => 'vc-key',
+        },
+      };
+      const result = evtFn(ctx);
+      expect(result.type).toBe('REVERIFY_VC_FAILED');
+      expect(result.statusValue).toBe('PENDING');
+    });
+
+    it('returns REVERIFY_VC_FAILED when the suspension check failed', () => {
+      const action = actions.sendReverificationSuccessToVcMeta;
+      const evtFn = action.event;
+      const ctx = {
+        vcMetadata: {
+          id: 'v1',
+          isRevoked: 'false',
+          isSuspended: 'undetermined',
+          isExpired: false,
+          isVerified: true,
+          credentialType: 'ct',
+          getVcKey: () => 'vc-key',
+        },
+      };
+      const result = evtFn(ctx);
+      expect(result.type).toBe('REVERIFY_VC_FAILED');
+      expect(result.statusValue).toBe('PENDING');
+    });
+  });
+
+  describe('logStatusChangedOnReverification', () => {
+    const logContext = (vcMetadata: object) => ({
+      vcMetadata: {
+        issuerHost: 'issuer.example',
+        getVcKey: () => 'vc-key',
+        ...vcMetadata,
+      },
+      verifiableCredential: {credentialConfigurationId: 'cfg'},
+    });
+
+    it.each([
+      [{isRevoked: 'true', isExpired: false, isVerified: true}, 'REVOKED'],
+      [{isRevoked: 'false', isExpired: true, isVerified: true}, 'EXPIRED'],
+      [
+        {
+          isRevoked: 'false',
+          isSuspended: 'true',
+          isExpired: false,
+          isVerified: true,
+        },
+        'SUSPENDED',
+      ],
+      [{isRevoked: 'false', isExpired: false, isVerified: true}, 'VALID'],
+      [{isRevoked: 'false', isExpired: false, isVerified: false}, 'PENDING'],
+    ])('logs %o as %s', (vcMetadata, expectedStatus) => {
+      const logActivity = ActivityLogEvents.LOG_ACTIVITY as jest.Mock;
+      logActivity.mockClear();
+      const evtFn = actions.logStatusChangedOnReverification.event;
+      evtFn(logContext(vcMetadata));
+      expect(logActivity).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'VC_STATUS_CHANGED',
+          vcStatus: expectedStatus,
+        }),
+      );
     });
   });
 

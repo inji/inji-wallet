@@ -1,4 +1,6 @@
 import {
+  checkIsStatusRevoked,
+  checkIsStatusSuspended,
   VerificationErrorType,
   VerificationErrorMessage,
   VERIFICATION_TIMEOUT_IN_MS,
@@ -80,12 +82,12 @@ jest.mock('../vcVerifier/VcVerifier', () => ({
       getCredentialStatus: jest.fn(() => Promise.resolve({})),
     })),
   },
-  RevocationStatus: {
+  StatusCheckState: {
     FALSE: 'FALSE',
     TRUE: 'TRUE',
     UNDETERMINED: 'UNDETERMINED',
   },
-  RevocationStatusType: {},
+  StatusCheckStateType: {},
   CredentialStatusResult: {},
   VerificationSummaryResult: {},
 }));
@@ -177,6 +179,182 @@ describe('shared/vcjs/verifyCredential', () => {
         revocation: {isValid: false},
       });
       expect(result).toBe('TRUE');
+    });
+  });
+
+  describe('checkIsStatusSuspended', () => {
+    type StatusMap = Parameters<typeof checkIsStatusSuspended>[0];
+    const fetchError = {
+      code: 'STATUS_LIST_FETCH_FAILED',
+      message: 'fetch failed',
+    };
+
+    it.each([
+      ['no status', {}, 'FALSE'],
+      [
+        'no suspension entry',
+        {revocation: {isValid: false, error: null}},
+        'FALSE',
+      ],
+      [
+        'a valid suspension entry',
+        {suspension: {isValid: true, error: null}},
+        'FALSE',
+      ],
+      [
+        'a suspended entry',
+        {suspension: {isValid: false, error: null}},
+        'TRUE',
+      ],
+      [
+        'an unreadable suspension entry',
+        {suspension: {isValid: false, error: fetchError}},
+        'UNDETERMINED',
+      ],
+    ])('returns %s -> %s', async (_case, vcStatus, expected) => {
+      expect(await checkIsStatusSuspended(vcStatus as StatusMap)).toBe(
+        expected,
+      );
+    });
+
+    it('returns FALSE for a null status', async () => {
+      expect(await checkIsStatusSuspended(null as unknown as StatusMap)).toBe(
+        'FALSE',
+      );
+    });
+  });
+
+  describe('verifyCredential on Android for mso_mdoc status results', () => {
+    const statusListError = {
+      code: 'STATUS_LIST_FETCH_FAILED',
+      message: 'Failed to retrieve status list',
+    };
+
+    beforeEach(() => {
+      const {isIOS, isAndroid} = require('../constants');
+      isAndroid.mockReturnValue(true);
+      isIOS.mockReturnValue(false);
+    });
+
+    const verifyMdocWith = async (summary: object) => {
+      const VCVerifier = require('../vcVerifier/VcVerifier').default;
+      VCVerifier.getInstance.mockReturnValueOnce({
+        getVerificationSummary: jest.fn(() => Promise.resolve(summary)),
+      });
+      const {verifyCredential} = require('./verifyCredential');
+      return verifyCredential('base64url-mdoc', 'mso_mdoc');
+    };
+
+    it.each([
+      [
+        'a 1-bit VALID entry',
+        {revocation: {isValid: true, error: null}},
+        'FALSE',
+      ],
+      [
+        'a 2-bit VALID entry',
+        {
+          revocation: {isValid: true, error: null},
+          suspension: {isValid: true, error: null},
+        },
+        'FALSE',
+      ],
+      [
+        'an INVALID (revoked) entry',
+        {revocation: {isValid: false, error: null}},
+        'TRUE',
+      ],
+      [
+        'a SUSPENDED entry',
+        {suspension: {isValid: false, error: null}},
+        'FALSE',
+      ],
+      [
+        'a status list that cannot be fetched or validated',
+        {
+          revocation: {isValid: false, error: statusListError},
+          suspension: {isValid: false, error: statusListError},
+        },
+        'UNDETERMINED',
+      ],
+      ['no status reference in the MSO', {}, 'FALSE'],
+    ])('maps %s to isRevoked %s', async (_case, credentialStatus, expected) => {
+      const result = await verifyMdocWith({
+        verificationStatus: true,
+        verificationMessage: '',
+        verificationErrorCode: '',
+        credentialStatus,
+      });
+      expect(result.isVerified).toBe(true);
+      expect(result.isRevoked).toBe(expected);
+    });
+
+    it.each([
+      [
+        'a SUSPENDED entry',
+        {suspension: {isValid: false, error: null}},
+        'TRUE',
+      ],
+      [
+        'a 2-bit VALID entry',
+        {
+          revocation: {isValid: true, error: null},
+          suspension: {isValid: true, error: null},
+        },
+        'FALSE',
+      ],
+      [
+        'an INVALID (revoked) entry',
+        {revocation: {isValid: false, error: null}},
+        'FALSE',
+      ],
+      [
+        'a status list that cannot be fetched or validated',
+        {
+          revocation: {isValid: false, error: statusListError},
+          suspension: {isValid: false, error: statusListError},
+        },
+        'UNDETERMINED',
+      ],
+    ])(
+      'maps %s to isSuspended %s',
+      async (_case, credentialStatus, expected) => {
+        const result = await verifyMdocWith({
+          verificationStatus: true,
+          verificationMessage: '',
+          verificationErrorCode: '',
+          credentialStatus,
+        });
+        expect(result.isSuspended).toBe(expected);
+      },
+    );
+
+    it('keeps revocation and suspension separate when only the revocation list cannot be read', async () => {
+      const result = await verifyMdocWith({
+        verificationStatus: true,
+        verificationMessage: '',
+        verificationErrorCode: '',
+        credentialStatus: {
+          revocation: {isValid: false, error: statusListError},
+          suspension: {isValid: false, error: null},
+        },
+      });
+      expect(result.isRevoked).toBe('UNDETERMINED');
+      expect(result.isSuspended).toBe('TRUE');
+    });
+
+    it('reports a verification failure without a status when the mDoc fails verification', async () => {
+      const result = await verifyMdocWith({
+        verificationStatus: false,
+        verificationMessage: 'Verification failed',
+        verificationErrorCode: 'ERR_SIGNATURE_VERIFICATION_FAILED',
+        credentialStatus: {},
+      });
+      expect(result.isVerified).toBe(false);
+      expect(result.verificationErrorCode).toBe(
+        'ERR_SIGNATURE_VERIFICATION_FAILED',
+      );
+      expect(result.isRevoked).toBe('FALSE');
     });
   });
 
@@ -500,7 +678,6 @@ describe('shared/vcjs/verifyCredential', () => {
     it('calls handleStatusListVCVerification for valid status on iOS', async () => {
       const {isIOS} = require('../constants');
       isIOS.mockReturnValue(true);
-      const {checkIsStatusRevoked} = require('./verifyCredential');
       const result = await checkIsStatusRevoked({
         revocation: {isValid: true, statusListVC: {}},
       });
@@ -511,7 +688,6 @@ describe('shared/vcjs/verifyCredential', () => {
       const {isIOS} = require('../constants');
       isIOS.mockReturnValue(true);
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-      const {checkIsStatusRevoked} = require('./verifyCredential');
       const result = await checkIsStatusRevoked({
         revocation: {isValid: false},
       });

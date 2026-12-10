@@ -11,7 +11,7 @@ import {useTranslation} from 'react-i18next';
 import {useScanScreen} from '../screens/Scan/ScanScreenController';
 import {Theme} from './ui/styleUtils';
 import {useSettingsScreen} from '../screens/Settings/SettingScreenController';
-import {RevocationStatusType} from '../shared/vcVerifier/VcVerifier';
+import {StatusCheckStateType} from '../shared/vcVerifier/VcVerifier';
 
 export const BannerNotificationContainer: React.FC<
   BannerNotificationContainerProps
@@ -184,7 +184,9 @@ export const BannerNotificationContainer: React.FC<
 
 export type vcVerificationBannerDetails = {
   statusType: BannerStatus;
-  isRevoked: RevocationStatusType;
+  isVerified: boolean;
+  isRevoked: StatusCheckStateType;
+  isSuspended: StatusCheckStateType;
   isExpired: boolean;
   vcType: string;
 };

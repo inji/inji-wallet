@@ -30,7 +30,7 @@ import {NativeModules} from 'react-native';
 import {VCActivityLog} from '../../components/ActivityLogEvent';
 import {isNetworkError, parseJSON, VCShareFlowType} from '../../shared/Utils';
 import {issuerType} from './IssuersMachine';
-import {RevocationStatus} from '../../shared/vcVerifier/VcVerifier';
+import {StatusCheckState} from '../../shared/vcVerifier/VcVerifier';
 import {logState} from '../../shared/commonUtil';
 import {createOpenID4VPMachine} from '../openID4VP/openID4VPMachine';
 import VciClient, {
@@ -49,6 +49,7 @@ export const IssuersActions = (model: any) => {
           isVerified: true,
           isExpired: event.data.verificationErrorCode == EXPIRED_VC_ERROR_CODE,
           isRevoked: event.data.isRevoked,
+          isSuspended: event.data.isSuspended,
           lastKnownStatusTimestamp: new Date().toISOString(),
         }),
     }),
@@ -58,7 +59,8 @@ export const IssuersActions = (model: any) => {
           ...context.vcMetadata,
           isVerified: false,
           isExpired: false,
-          isRevoked: RevocationStatus.FALSE,
+          isRevoked: StatusCheckState.FALSE,
+          isSuspended: StatusCheckState.FALSE,
         }),
     }),
     setIssuers: model.assign({

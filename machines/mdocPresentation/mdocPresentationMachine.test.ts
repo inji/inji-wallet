@@ -498,28 +498,38 @@ describe('mdoc presentation machine', () => {
     expect(flow.service.state.context.selection[docType]).toBe('two');
   });
 
-  it('preselects nothing when every matching card is revoked', () => {
+  it('preselects a revoked card when it is the only matching card', () => {
     const revoked = vc('one');
     revoked.vcMetadata.isRevoked = 'TRUE';
     const flow = start([revoked]);
 
     void flow.callbacks().onRequest(request);
 
-    expect(flow.service.state.context.selection[docType]).toBeUndefined();
+    expect(flow.service.state.context.selection[docType]).toBe('one');
   });
 
-  it('blocks a revoked card before preparing a response', () => {
+  it('lets the holder share a revoked card', async () => {
     const card = vc();
     card.vcMetadata.isRevoked = 'TRUE';
     const flow = start([card]);
     void flow.callbacks().onRequest(request);
 
     flow.service.send('SHARE');
+    await settle();
 
-    expect(flow.service.state.matches('presenting.reviewingRequest')).toBe(
-      true,
-    );
-    expect(flow.prepareMdocForSharing).not.toHaveBeenCalled();
+    expect(flow.prepareMdocForSharing).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the holder share a suspended card', async () => {
+    const card = vc();
+    card.vcMetadata.isSuspended = 'TRUE';
+    const flow = start([card]);
+    void flow.callbacks().onRequest(request);
+
+    flow.service.send('SHARE');
+    await settle();
+
+    expect(flow.prepareMdocForSharing).toHaveBeenCalledTimes(1);
   });
 
   it('lets the holder share an expired card, as design frame 37 allows', async () => {

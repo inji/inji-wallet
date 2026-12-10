@@ -39,9 +39,12 @@ export function countApprovedElements(
   }, 0);
 }
 
-// Revoked cards are blocked; expired cards may be shared with a warning.
-export function isShareableCandidate(candidate: MdocCandidate): boolean {
-  return candidate.vc.vcMetadata.isRevoked !== 'TRUE';
+export function isRevokedCandidate(candidate: MdocCandidate): boolean {
+  return candidate.vc.vcMetadata.isRevoked === 'TRUE';
+}
+
+export function isSuspendedCandidate(candidate: MdocCandidate): boolean {
+  return candidate.vc.vcMetadata.isSuspended === 'TRUE';
 }
 
 /**
@@ -61,9 +64,7 @@ export function hasCompleteSelection(
   return context.matches.every(documentMatch => {
     const docType = documentMatch.requested.docType;
     const selectedCandidate = documentMatch.candidates.find(
-      candidate =>
-        candidate.vc.vcMetadata.id === context.selection[docType] &&
-        isShareableCandidate(candidate),
+      candidate => candidate.vc.vcMetadata.id === context.selection[docType],
     );
     return (
       !!selectedCandidate &&

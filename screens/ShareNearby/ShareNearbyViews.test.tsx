@@ -1184,7 +1184,7 @@ describe('Complete-request consent', () => {
     expect(screen.getByText('request.expiredOn')).toBeOnTheScreen();
   });
 
-  it('still blocks a revoked card', () => {
+  it('lets the holder choose a revoked card, with the revoked notice', () => {
     const revoked = credential('revoked');
     revoked.vcMetadata.isRevoked = 'TRUE';
 
@@ -1196,8 +1196,56 @@ describe('Complete-request consent', () => {
     );
     fireEvent.press(screen.getAllByRole('radio')[0]);
 
-    expect(props.onSelectCard).not.toHaveBeenCalled();
+    expect(props.onSelectCard).toHaveBeenCalledWith(docType, 'revoked');
     expect(screen.getByText('request.revokedCard')).toBeOnTheScreen();
+  });
+
+  it('lets the holder choose a suspended card, with the suspended notice', () => {
+    const suspended = credential('suspended');
+    suspended.vcMetadata.isSuspended = 'TRUE';
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        matches={matchRequest(request, [suspended, credential('valid')])}
+      />,
+    );
+    fireEvent.press(screen.getAllByRole('radio')[0]);
+
+    expect(props.onSelectCard).toHaveBeenCalledWith(docType, 'suspended');
+    expect(screen.getByText('request.suspendedCard')).toBeOnTheScreen();
+  });
+
+  it('shows the suspended notice below the details of a selected suspended card', () => {
+    const suspended = credential('suspended');
+    suspended.vcMetadata.isSuspended = 'TRUE';
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        selection={{[docType]: 'suspended'}}
+        matches={matchRequest(request, [suspended])}
+      />,
+    );
+
+    expect(screen.getByText('request.suspendedCard')).toBeOnTheScreen();
+  });
+
+  it('shows only the revoked notice when a card is both revoked and suspended', () => {
+    const card = credential('card');
+    card.vcMetadata.isRevoked = 'TRUE';
+    card.vcMetadata.isSuspended = 'TRUE';
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        selection={{[docType]: 'card'}}
+        matches={matchRequest(request, [card])}
+      />,
+    );
+
+    expect(screen.getByText('request.revokedCard')).toBeOnTheScreen();
+    expect(screen.queryByText('request.suspendedCard')).toBeNull();
   });
 
   it('still lets the holder share anyway when the verifier failed its identity check', () => {

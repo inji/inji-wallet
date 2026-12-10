@@ -5,7 +5,7 @@ import {VCMetadata} from '../shared/VCMetadata';
 import {Display} from './VC/common/VCUtils';
 
 jest.mock('../shared/vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {
+  StatusCheckState: {
     TRUE: 'TRUE',
     FALSE: 'FALSE',
     UNDETERMINED: 'UNDETERMINED',
@@ -19,6 +19,7 @@ jest.mock('./ui/svg', () => ({
     statusPendingIcon: () => 'StatusPendingIcon',
     statusExpiredIcon: () => 'StatusExpiredIcon',
     statusRevokedIcon: () => 'StatusRevokedIcon',
+    statusSuspendedIcon: () => 'StatusSuspendedIcon',
   },
 }));
 
@@ -110,6 +111,80 @@ describe('VCVerification Component', () => {
       isVerified: true,
       isExpired: false,
       isRevoked: 'UNDETERMINED',
+    });
+
+    const {getByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('pending')).toBeTruthy();
+  });
+
+  it('should render suspended status with the suspended icon', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: true,
+      isExpired: false,
+      isSuspended: 'TRUE',
+    });
+
+    const {getByText, toJSON} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('suspended')).toBeTruthy();
+    expect(JSON.stringify(toJSON())).toContain('StatusSuspendedIcon');
+  });
+
+  it('should show suspended over expired', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: true,
+      isExpired: true,
+      isSuspended: 'TRUE',
+    });
+
+    const {getByText, queryByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('suspended')).toBeTruthy();
+    expect(queryByText('expired')).toBeNull();
+  });
+
+  it('should show pending when the suspension check failed', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: true,
+      isExpired: false,
+      isSuspended: 'UNDETERMINED',
+    });
+
+    const {getByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('pending')).toBeTruthy();
+  });
+
+  it('should show revoked over suspended', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: true,
+      isExpired: false,
+      isRevoked: 'TRUE',
+      isSuspended: 'TRUE',
+    });
+
+    const {getByText, queryByText} = render(
+      <VCVerification vcMetadata={vcMetadata} display={mockDisplay} />,
+    );
+
+    expect(getByText('revoked')).toBeTruthy();
+    expect(queryByText('suspended')).toBeNull();
+  });
+
+  it('should show pending for a suspended but unverified credential', () => {
+    const vcMetadata = new VCMetadata({
+      isVerified: false,
+      isExpired: false,
+      isSuspended: 'TRUE',
     });
 
     const {getByText} = render(

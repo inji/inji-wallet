@@ -4,7 +4,10 @@ import {Pressable, View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {Text} from '../../../components/ui';
 import type {MdocDocumentMatch} from '../../../shared/mdocPresentation/matching';
-import {isShareableCandidate} from '../../../machines/mdocPresentation/mdocPresentationGuards';
+import {
+  isRevokedCandidate,
+  isSuspendedCandidate,
+} from '../../../machines/mdocPresentation/mdocPresentationGuards';
 import {CardChoices} from './CardChoices';
 import {RequestedDetails} from './RequestedDetails';
 import {getRequestedElements} from './requestUtils';
@@ -91,8 +94,13 @@ export function RequestedDocument({
         onToggleRequestedField={onToggleRequestedField}
         onOpenRetentionHelp={onOpenRetentionHelp}
       />
-      {selectedCandidate && !isShareableCandidate(selectedCandidate) && (
+      {selectedCandidate && isRevokedCandidate(selectedCandidate) ? (
         <Text style={styles.body}>{t('request.revokedCard')}</Text>
+      ) : (
+        selectedCandidate &&
+        isSuspendedCandidate(selectedCandidate) && (
+          <Text style={styles.body}>{t('request.suspendedCard')}</Text>
+        )
       )}
     </View>
   );

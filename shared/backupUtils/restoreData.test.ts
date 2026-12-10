@@ -86,7 +86,7 @@ jest.mock('../openId4VCI/Utils', () => ({
 }));
 
 jest.mock('../vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {
+  StatusCheckState: {
     TRUE: 'TRUE',
     FALSE: 'FALSE',
     UNDETERMINED: 'UNDETERMINED',
@@ -217,6 +217,34 @@ describe('restoreData', () => {
     });
     await loadBackupData(mockData, 'key');
     expect(verifyCredentialData).toHaveBeenCalledWith({id: 'c1'}, 'ldp_vc');
+  });
+
+  it('stores the suspended status found during restore', async () => {
+    const {verifyCredentialData} = jest.requireMock('../openId4VCI/Utils');
+    verifyCredentialData.mockResolvedValueOnce({
+      isVerified: true,
+      isRevoked: 'FALSE',
+      isSuspended: 'TRUE',
+      verificationErrorCode: '',
+    });
+    const mockData = JSON.stringify({
+      VC_Records: {
+        VC_req1_1: {
+          vcMetadata: {requestId: 'req1', timestamp: '1', format: 'mso_mdoc'},
+          verifiableCredential: {credential: {id: 'c1'}},
+        },
+      },
+      dataFromDB: {
+        myVCs: [{requestId: 'req1', timestamp: '1'}],
+      },
+    });
+    await loadBackupData(mockData, 'key');
+    const setItemCalls = mockStorageSetItem.mock.calls as unknown as string[][];
+    const myVcsCall = setItemCalls.find(c => c[0] === 'myVCs');
+    const restored = JSON.parse(myVcsCall?.[1] ?? '[]').find(
+      (vc: {requestId: string}) => vc.requestId === 'req1',
+    );
+    expect(restored).toMatchObject({isRevoked: 'FALSE', isSuspended: 'TRUE'});
   });
 
   it('should throw on JSON parse error', async () => {
