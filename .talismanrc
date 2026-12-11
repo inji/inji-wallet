@@ -1,10 +1,10 @@
 fileignoreconfig:
 - filename: shared/deviceIntegrity/DeviceIntegrityService.test.ts
-  checksum: 2ff8faebae3d1c870c671dde076b3ff56327a4945c8f8798a41807666c66ef26
+  checksum: 37a55ba34fedf1f4469c3dfd5830272bbf8c05fbf0e768ec12c7ea547a94b49e
 - filename: shared/deviceIntegrity/PlatformAttestation.ts
   checksum: afc6993493d873a05d116de1020077ad2b0cfa24f39767e456b6c6b4ac754b65
 - filename: shared/deviceIntegrity/DeviceIntegrityService.ts
-  checksum: 06760408ac868c937486db676d038100ce81d1e0c4999e93668bfa7b60d1e63c
+  checksum: a025ca4d5da08aa95c0be9acc716f4a3a568ca48210187147ab1a9b7d12e7615
 - filename: ios/Inji/InjiRelease.entitlements
   checksum: ea8a446741dbf5c6fb3e14312480ec4795097bafd595fa2292d51548606a89cd
 - filename: ios/RNAppAttestModule.m
@@ -67,7 +67,7 @@ fileignoreconfig:
 - filename: screens/MainLayout.tsx
   checksum: 8909ef957c866221e864c6edaf93081af7f5968857200284bf7047631f525322
 - filename: android/app/build.gradle
-  checksum: 7d49c4fc212f167191e98c1c951783181bffc04b352e2d9198f41646a07bf142
+  checksum: 8aaa33cc836bac96ba59006de1b7aa89289a7101cb29b9774c9fa8d5a52aae7c
 - filename: android/fastlane/Fastfile
   checksum: a5e816489a80b0a7498f35b7a2919f2287d4307b660687c2a9c51412aa8eceb7
 - filename: .github/workflows/internal-build.yml
