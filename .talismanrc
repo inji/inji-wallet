@@ -1,4 +1,18 @@
 fileignoreconfig:
+- filename: shared/deviceIntegrity/DeviceIntegrityService.test.ts
+  checksum: 37a55ba34fedf1f4469c3dfd5830272bbf8c05fbf0e768ec12c7ea547a94b49e
+- filename: shared/deviceIntegrity/PlatformAttestation.ts
+  checksum: afc6993493d873a05d116de1020077ad2b0cfa24f39767e456b6c6b4ac754b65
+- filename: shared/deviceIntegrity/DeviceIntegrityService.ts
+  checksum: a025ca4d5da08aa95c0be9acc716f4a3a568ca48210187147ab1a9b7d12e7615
+- filename: ios/Inji/InjiRelease.entitlements
+  checksum: ea8a446741dbf5c6fb3e14312480ec4795097bafd595fa2292d51548606a89cd
+- filename: ios/RNAppAttestModule.m
+  checksum: a5549c00712aea87cd325d16e4df5da6425e0b392ec8d6937d7adbabafd3a3df
+- filename: ios/RNAppAttestModule.swift
+  checksum: efaa52c4646c55542b29ce2b054613dc6687af4e8e00029d742da7582c5e6de7
+- filename: shared/openId4VCI/TokenService.ts
+  checksum: 6e3b745bf43c6f0d55644aa3dd78979005532aa5b524715ec63ba17ddb33c10d
 
 - filename: components/VC/common/StatusInfoModal.tsx
   checksum: 5db61aa419e0c1c70b067993272da93822917daa55523371fc196022bd7c25a3
@@ -33,7 +47,7 @@ fileignoreconfig:
 - filename: shared/openId4VCI/Utils.ts
   checksum: a2504213871003484fea03c1074b87bc13df5ce09dde5fa0f95337674107f3f3
 - filename: shared/cryptoutil/cryptoUtil.ts
-  checksum: 44193b40b328669c8e8df34963154cc4ee0b1fdace89cae6e9fa102338f027ac
+  checksum: 080d1909398d3990d1dee5efe75ae3d2c0ef6eb28cbf44431325b9058e008edf
 - filename: shared/telemetry/TelemetryConstants.js
   checksum: fd8dc3a69cdef68855dc5f0531d8e634bfa2621bb4dc22f85b8247512a349c4c
 - filename: shared/telemetry/TelemetryUtils.js
@@ -53,7 +67,7 @@ fileignoreconfig:
 - filename: screens/MainLayout.tsx
   checksum: 8909ef957c866221e864c6edaf93081af7f5968857200284bf7047631f525322
 - filename: android/app/build.gradle
-  checksum: 6007746310559f41eede7aefb0c62d60789962ed1ccaa932b68b94535f352cb5
+  checksum: 8aaa33cc836bac96ba59006de1b7aa89289a7101cb29b9774c9fa8d5a52aae7c
 - filename: android/fastlane/Fastfile
   checksum: a5e816489a80b0a7498f35b7a2919f2287d4307b660687c2a9c51412aa8eceb7
 - filename: .github/workflows/internal-build.yml
@@ -63,7 +77,7 @@ fileignoreconfig:
 - filename: screens/Settings/BackupViaPassword.tsx
   checksum: d2a355356bcaf8f7ef3b53ba93710cec15fefd0fdf31efd779eebd2bfab61c19
 - filename: shared/api.ts
-  checksum: 9d5b66705a15f0c2a24f003338d8ac4399de8f389e3ead01dd8f465722381d4b
+  checksum: 0ed75d53c0ca77843c77c39444b8d58420754894f051e67eec7d0971672077d7
 - filename: machines/backupWithEncryption.ts
   checksum: 038c12d30b2312fcbd9230a1c6ddb494d2e561fe0d09741335fa80ab67e2c550
 - filename: machines/backupWithEncryption.typegen.ts
@@ -145,7 +159,7 @@ fileignoreconfig:
 - filename: injitest/src/test/java/androidTestCases/ChangeLanguageTest.java
   checksum: 2c318055f0567a01b60204e00747d24bd757b73ffed12505787c61b033f45036
 - filename: ios/Inji/Inji.entitlements
-  checksum: b2d643f91a929933747b539b9d6a87fcac17317716dbb9ccfb399e7c53d8cd52
+  checksum: f33b9b39f1636ac556797560b691507990109de42db7315bfc7e2865693e1f2a
 - filename: injitest/src/test/java/iosTestCases/ChangeLanguageTest.java
   checksum: 600e8cd0167d51511be6b9f91c6de19adf49d0c1d300aa41d2ecd050c8c2952f
 - filename: screens/Home/MyVcs/IdInputModal.tsx
@@ -159,7 +173,7 @@ fileignoreconfig:
 - filename: screens/Home/IntroSlidersScreen.tsx
   checksum: 9880724461b194db7651737576ad2fd2db9cf3b4e732747f59be422a7ff4e4a1
 - filename: .env
-  checksum: ac76b852842c44ff5dac96c1fa5061e569bea4f54b3080d869a9dc25abd17991
+  checksum: 9e5cfc4d436ffd8a11b1a3d477d368f337a2af6071851b7b60640d1c68276399
 - filename: machines/VCItemMachine/VCItemMachine.typegen.ts
   checksum: 850b5d02636bef9e286fc0fbc4ffffbd38068f332c319302a906496f4bc1c8a1
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemModel.ts
@@ -199,7 +213,7 @@ fileignoreconfig:
 - filename: machines/backupAndRestore/backupRestore.typegen.ts
   checksum: 64a8e42712083e0cbf0d6ce6b1139c62b59a14af17e4132d14f903d4d3bbe6b2
 - filename: machines/app.typegen.ts
-  checksum: e73b3170762cc840c194f56d4c5b2d0b4bafd3130db094b476664baebf3b7c22
+  checksum: 9dafde8e51ce4912033f2ce8589ecc79b5ca3940b65499d2e0fe78dceea20847
 - filename: screens/Home/MyVcsTabMachine.typegen.ts
   checksum: 948efb4d61551e4f3cd9eb9913b927158daa5c3d16f49ad297e7cb63190bc023
 - filename: machines/IssuersMachine.typegen.ts
@@ -308,7 +322,7 @@ fileignoreconfig:
 - filename: android/app/src/main/AndroidManifest.xml
   checksum: 8f4bd61770b8bb0a28859ca0f3b4b095aed4e3fb5adef435cb74b9389ff13e09
 - filename: ios/Inji.xcodeproj/project.pbxproj
-  checksum: 9a15b8ce89e6a5088f726564525e07e1ce9dc0795db30c18a339bbea36be9214
+  checksum: 6f4655aab5cc4bedaba946717daaf906ffc7380d9392626710d425811f52f905
 - filename: screens/Settings/ReceivedCardsModal.tsx
   checksum: 6dee9153a61009b0252d294154c88d5e1b241a517c76e930b391a39d7bc52392
 - filename: components/FaceScanner/FaceCompare.tsx
@@ -318,7 +332,7 @@ fileignoreconfig:
 - filename: machines/VerifiableCredential/VCItemMachine/VCItemActions.ts
   checksum: 511f6f95c0491ad16b03236cd7cc3ef5f4a89d336be1a0202f3f0aaf9e29497d
 - filename: machines/app.ts
-  checksum: 213006107d4507db6cd2453014d03069d27d2c5f7d90f57a897105d429fe6bb3
+  checksum: bd76e3641fe6207a52c00a2e9779a65574d6daffb3251524c9d832d0d9429188
 - filename: shared/cryptoutil/signFormatConverter.ts
   checksum: 3a0a03f4e719194858a61810d12180cdc407c53f04ce1455360d5d535556b7ac
 - filename: shared/CloudBackupAndRestoreUtils.ts
@@ -426,7 +440,7 @@ fileignoreconfig:
 - filename: __mocks__/@noble/mock-secp256k1.js
   checksum: 6e933c6c1862ab9a1e8be444938917660e5ab9ae2369093a5d861fb6964362d2
 - filename: shared/cryptoutil/cryptoUtil.test.ts
-  checksum: 45199ef933963a5f22111be4c22bf1ed731fdc51f9a61d128bdafb813f855b50
+  checksum: e0cd0a4d71ac24db32faf4abd1e8fa1c5c333eb083ba0b1a19b72a41d6a55b6e
 - filename: shared/telemetry/TelemetryUtils.test.js
   checksum: 9b1fc611937e6916cdd6fd87302013b2988d46bdbe63bf6f8d4825289344dbd3
 - filename: screens/Settings/SettingScreen.test.tsx
