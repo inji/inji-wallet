@@ -70,6 +70,19 @@ describe('useIsBluetoothPoweredOn', () => {
     expect(mockOnStateChange).toHaveBeenCalledTimes(1);
   });
 
+  it('forgets the last Bluetooth state while disabled', () => {
+    const {result, rerender} = renderHook(
+      ({isEnabled}) => useIsBluetoothPoweredOn(isEnabled),
+      {initialProps: {isEnabled: true}},
+    );
+    act(() => reportState('PoweredOff'));
+    rerender({isEnabled: false});
+
+    rerender({isEnabled: true});
+
+    expect(result.current).toBeNull();
+  });
+
   it('removes the Bluetooth state listener on unmount', () => {
     const {unmount} = renderHook(() => useIsBluetoothPoweredOn(true));
 

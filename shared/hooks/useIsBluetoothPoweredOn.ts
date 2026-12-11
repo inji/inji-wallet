@@ -7,6 +7,7 @@ export function useIsBluetoothPoweredOn(isEnabled: boolean): boolean | null {
 
   useEffect(() => {
     if (!isEnabled) {
+      setIsPoweredOn(null);
       return;
     }
     const subscription = BluetoothStateManager.onStateChange(state => {
