@@ -347,6 +347,18 @@ describe('DeviceIntegrityService', () => {
     ).not.toHaveBeenCalled();
   });
 
+  it('generates the device key when the keystore returns no key instead of throwing', async () => {
+    NativeModules.RNSecureKeystoreModule.retrieveKey.mockResolvedValueOnce(
+      null,
+    );
+
+    await ensureRegistered(MIMOTO);
+
+    expect(
+      NativeModules.RNSecureKeystoreModule.generateKeyPair,
+    ).toHaveBeenCalledWith('ES256', 'inji-device-integrity-es256', false, 0);
+  });
+
   it('uses a fresh nonce for every proof', async () => {
     keystoreHasKey = true;
     const nonceOf = (proof: string) =>

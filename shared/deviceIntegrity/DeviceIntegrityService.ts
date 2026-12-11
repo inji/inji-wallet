@@ -45,21 +45,13 @@ export function integrityNonce(
 
 async function devicePublicKeyPem(): Promise<string> {
   const {RNSecureKeystoreModule} = NativeModules;
-  let publicKeyPem: string | null = null;
-  try {
-    publicKeyPem = await RNSecureKeystoreModule.retrieveKey(DEVICE_KEY_ALIAS);
-  } catch {
-    publicKeyPem = null;
-  }
-  if (!publicKeyPem) {
-    publicKeyPem = await RNSecureKeystoreModule.generateKeyPair(
-      'ES256',
-      DEVICE_KEY_ALIAS,
-      false,
-      0,
-    );
-  }
-  return publicKeyPem as string;
+  const existingKey: string | null = await RNSecureKeystoreModule.retrieveKey(
+    DEVICE_KEY_ALIAS,
+  ).catch(() => null);
+  return (
+    existingKey ||
+    RNSecureKeystoreModule.generateKeyPair('ES256', DEVICE_KEY_ALIAS, false, 0)
+  );
 }
 
 async function loadDeviceKey(): Promise<DeviceKey> {
