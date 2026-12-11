@@ -110,20 +110,20 @@ class CredentialPresentationInstrumentedTest {
         )
 
         logBanner(TAG, "STEP 2 – CONSTRUCT UNSIGNED VP TOKEN")
-        val live = SdkContractTestSupport.lastDownloadedCredential
+        val lastDownloadedCredential = SdkContractTestSupport.lastDownloadedCredential
         assumeTrue(
             "No live credential found. Run SunbirdDownloadThenPresentSuite to execute download -> present -> verify in one process.",
-            live != null,
+            lastDownloadedCredential != null,
         )
-        val resolvedJson = live!!.credentialJson
-        val resolvedId  = live.credentialId
-        Log.i(TAG, "using live downloaded credential id = ${live.credentialId}")
+        val resolvedJson = lastDownloadedCredential!!.credentialJson
+        val resolvedId  = lastDownloadedCredential.credentialId
+        Log.i(TAG, "using live downloaded credential id = ${lastDownloadedCredential.credentialId}")
         @Suppress("UNCHECKED_CAST")
-        val credential = if (live.format == FormatType.LDP_VC) {
+        val credential = if (lastDownloadedCredential.format == FormatType.LDP_VC) {
           @Suppress("UNCHECKED_CAST")
-          Credential(live.format, Gson().fromJson(resolvedJson, Map::class.java) as Map<String, Any>, resolvedId)
+          Credential(lastDownloadedCredential.format, Gson().fromJson(resolvedJson, Map::class.java) as Map<String, Any>, resolvedId)
         } else {
-          Credential(live.format, resolvedJson, resolvedId)
+          Credential(lastDownloadedCredential.format, resolvedJson, resolvedId)
         }
         val selectedVCs = mapOf(dcqlCredentialId to listOf(credential))
         val unsignedTokens = openid4vp.constructUnsignedVPToken(selectedVCs)
@@ -150,7 +150,7 @@ class CredentialPresentationInstrumentedTest {
         val vpTokenJson = if (vpToken is String) vpToken else Gson().toJson(vpToken)
         logMultiline(TAG, vpTokenJson)
         val presentations = JSONObject(vpTokenJson).getJSONArray(dcqlCredentialId)
-        val presentationForVerifier = if (live.format == FormatType.LDP_VC) {
+        val presentationForVerifier = if (lastDownloadedCredential.format == FormatType.LDP_VC) {
           presentations.getJSONObject(0).toString()
         } else {
           presentations.getString(0)
@@ -245,7 +245,7 @@ class CredentialPresentationInstrumentedTest {
             "Missing holder EC private key for $algorithm signing. " +
                 "Run SunbirdDownloadThenPresentSuite so the credential download step stores the holder key."
         }
-        Log.i(TAG, "signing with live holder EC key from credential download")
+        Log.i(TAG, "signing with lastDownloadedCredential holder EC key from credential download")
         return signEcdsaRawRS(dataToSign, livePrivateKey)
     }
 
@@ -329,7 +329,7 @@ class CredentialPresentationInstrumentedTest {
           "MOSIPVerifiableCredential" to "ldp_vc",
           "LifeInsuranceCredential" to "ldp_vc",
           "RegistrationReceiptCredential" to "ldp_vc",
-          "MockVerifiableCredential_SD_JWT" to "vc+sd-jwt",
+          "MockVerifiableCredential_SD_JWT" to "dc+sd-jwt",
         )
 
         //credential configuration id -> DCQL credential type

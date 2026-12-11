@@ -19,7 +19,6 @@ class PresentationVerifierInstrumentedTest {
       "No live presentation found.",
       !livePresentation.isNullOrBlank(),
     )
-    Log.i(TAG, prettyPrint(livePresentation))
     Log.i(TAG, "using live built presentation")
     //verify
     val result = presentationVerifier.verifyV2(livePresentation!!)

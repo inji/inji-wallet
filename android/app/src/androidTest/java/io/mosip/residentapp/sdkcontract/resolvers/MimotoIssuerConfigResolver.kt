@@ -39,25 +39,17 @@ object MimotoIssuerConfigResolver {
         val clientId = readString(issuerConfig, "client_id")
           ?: throw IllegalStateException("Missing client_id for issuerId=$issuerId")
 
+        val tokenEndpointProxy = readString(issuerConfig, "token_endpoint")
+          ?: throw IllegalStateException("Missing token_endpoint for issuerId=$issuerId")
+
         return IssuerRuntimeConfig(
             issuerId = issuerId,
             credentialIssuer = credentialIssuer,
             credentialConfigurationId = credentialConfigurationId,
-            tokenEndpointProxy = "$API_BASE_URL/v1/mimoto/get-token/$issuerId",
+            tokenEndpointProxy = tokenEndpointProxy,
             clientId = clientId,
         )
     }
-
-    fun resolveOrFallback(
-        issuerId: String,
-        credentialConfigurationId: String,
-        fallback: IssuerRuntimeConfig,
-    ): IssuerRuntimeConfig = try {
-        resolve(issuerId, credentialConfigurationId)
-    } catch (_: Throwable) {
-        fallback
-    }
-
 
     private fun fetchIssuerConfigById(issuerId: String): JsonObject {
         val root = httpGetJson("$ISSUERS_LIST_ENDPOINT/$issuerId")

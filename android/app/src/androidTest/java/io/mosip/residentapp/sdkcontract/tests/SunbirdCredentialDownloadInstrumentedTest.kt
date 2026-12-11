@@ -5,8 +5,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.mosip.residentapp.sdkcontract.authenticators.EsignetAuthMethod
 import io.mosip.residentapp.sdkcontract.authenticators.EsignetWebViewAuthenticator
-import io.mosip.residentapp.sdkcontract.resolvers.IssuerRuntimeConfig
 import io.mosip.residentapp.sdkcontract.resolvers.MimotoIssuerConfigResolver
+import io.mosip.residentapp.sdkcontract.SdkContractTestEnv
 import io.mosip.residentapp.sdkcontract.SdkContractTestSupport
 import io.mosip.residentapp.sdkcontract.SdkContractTestSupport.TRACEABILITY_ID
 import io.mosip.residentapp.sdkcontract.SdkContractTestSupport.logBanner
@@ -29,16 +29,9 @@ class SunbirdCredentialDownloadInstrumentedTest {
   fun downloadsRealCredentialFromTrustedIssuer() {
 
     //Fetching metadata
-    val runtimeConfig = MimotoIssuerConfigResolver.resolveOrFallback(
+    val runtimeConfig = MimotoIssuerConfigResolver.resolve(
       issuerId = STAY_PROTECTED_ISSUER_ID,
       credentialConfigurationId = CREDENTIAL_CONFIGURATION_ID,
-      fallback = IssuerRuntimeConfig(
-        issuerId = STAY_PROTECTED_ISSUER_ID,
-        credentialIssuer = CREDENTIAL_ISSUER,
-        credentialConfigurationId = CREDENTIAL_CONFIGURATION_ID,
-        tokenEndpointProxy = MIMOTO_TOKEN_PROXY,
-        clientId = CLIENT_ID,
-      ),
     )
 
     val vciClient = VCIClient(TRACEABILITY_ID)
@@ -120,17 +113,12 @@ class SunbirdCredentialDownloadInstrumentedTest {
     const val TAG = "SunbirdCredentialDownloadTest"
     const val STAY_PROTECTED_ISSUER_ID = "StayProtected"
     const val CREDENTIAL_CONFIGURATION_ID = "InsuranceCredential"
-
-    // Fallbacks
-    const val CREDENTIAL_ISSUER = "https://injicertify-insurance.released.mosip.net"
-    const val MIMOTO_TOKEN_PROXY = "https://api.qainji.mosip.net/v1/mimoto/get-token/StayProtected"
-    const val CLIENT_ID = "mpartner-default-mimoto-insurance-oidc"
     const val REDIRECT_URI = "io.mosip.residentapp.inji://oauthredirect"
 
-    // Hardcoded for now, will be using api's to create dynamic policy. //TODO
-    const val POLICY_NAME = "virat"
-    const val POLICY_NUMBER = "1818"
-    const val DOB = "2026-07-01" // yyyy-MM-dd
+    // Sourced from .env for now, will be using api's to create dynamic policy. //TODO
+    val POLICY_NAME get() = SdkContractTestEnv.sunbirdPolicyName
+    val POLICY_NUMBER get() = SdkContractTestEnv.sunbirdPolicyNumber
+    val DOB get() = SdkContractTestEnv.sunbirdDob // yyyy-MM-dd
     const val DOWNLOAD_TIMEOUT_MILLIS = 60_000L
   }
 }

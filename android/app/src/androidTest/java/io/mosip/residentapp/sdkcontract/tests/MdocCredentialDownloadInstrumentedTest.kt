@@ -6,8 +6,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.mosip.openID4VP.constants.FormatType
 import io.mosip.residentapp.sdkcontract.authenticators.EsignetAuthMethod
 import io.mosip.residentapp.sdkcontract.authenticators.EsignetWebViewAuthenticator
-import io.mosip.residentapp.sdkcontract.resolvers.IssuerRuntimeConfig
 import io.mosip.residentapp.sdkcontract.resolvers.MimotoIssuerConfigResolver
+import io.mosip.residentapp.sdkcontract.SdkContractTestEnv
 import io.mosip.residentapp.sdkcontract.SdkContractTestSupport
 import io.mosip.residentapp.sdkcontract.SdkContractTestSupport.TRACEABILITY_ID
 import io.mosip.residentapp.sdkcontract.SdkContractTestSupport.logBanner
@@ -29,16 +29,9 @@ import org.junit.runner.RunWith
 class MdocCredentialDownloadInstrumentedTest {
   @Test
   fun downloadsRealCredentialFromTrustedIssuer(){
-    val runtimeConfig = MimotoIssuerConfigResolver.resolveOrFallback(
+    val runtimeConfig = MimotoIssuerConfigResolver.resolve(
       issuerId = MOCK_ISSUER_ID,
       credentialConfigurationId = CREDENTIAL_CONFIGURATION_ID,
-      fallback = IssuerRuntimeConfig(
-        issuerId = MOCK_ISSUER_ID,
-        credentialIssuer = CREDENTIAL_ISSUER,
-        credentialConfigurationId = CREDENTIAL_CONFIGURATION_ID,
-        tokenEndpointProxy = MIMOTO_TOKEN_PROXY,
-        clientId = CLIENT_ID,
-      ),
     )
     val vciClient = VCIClient(TRACEABILITY_ID)
     val callbacks = SdkDownloadCallbacks(
@@ -108,14 +101,10 @@ class MdocCredentialDownloadInstrumentedTest {
   private companion object {
     const val TAG = "MdocCredentialDownloadTest"
     const val MOCK_ISSUER_ID = "MockMdl"
-    //fallbacks
-    const val CREDENTIAL_ISSUER = "https://injicertify-mdl.released.mosip.net"
     const val CREDENTIAL_CONFIGURATION_ID = "DrivingLicenseCredential"
-    const val MIMOTO_TOKEN_PROXY = "https://api.qainji.mosip.net/v1/mimoto/get-token/MockMdl"
-    const val CLIENT_ID = "mpartner-qainji-mimoto-mock-oidc"
     const val REDIRECT_URI = "io.mosip.residentapp.inji://oauthredirect"
-    const val INDIVIDUAL_ID = "2154189532"
-    const val OTP = "111111"
+    val INDIVIDUAL_ID get() = SdkContractTestEnv.mdocIndividualId
+    val OTP get() = SdkContractTestEnv.mockOtp
     const val DOWNLOAD_TIMEOUT_MILLIS = 60_000L
   }
 }

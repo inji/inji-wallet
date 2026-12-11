@@ -135,7 +135,16 @@ android {
                 appAuthRedirectScheme: 'io.mosip.residentapp.inji'
         ]
         testInstrumentationRunner "io.mosip.residentapp.sdkcontract.testrunner.InstrumentationRunner"
-        ["MIMOTO_HOST": "mimotoHost", "VERIFY_HOST": "verifyHost"].each { envKey, argName ->
+        [
+                "MIMOTO_HOST"          : "mimotoHost",
+                "VERIFY_HOST"          : "verifyHost",
+                "MOCK_INDIVIDUAL_ID"   : "mockIndividualId",
+                "MOCK_OTP"             : "mockOtp",
+                "MDOC_INDIVIDUAL_ID"   : "mdocIndividualId",
+                "SUNBIRD_POLICY_NAME"  : "sunbirdPolicyName",
+                "SUNBIRD_POLICY_NUMBER": "sunbirdPolicyNumber",
+                "SUNBIRD_DOB"          : "sunbirdDob"
+        ].each { envKey, argName ->
             def value = dotEnv.getProperty(envKey)?.trim()
             if (value) {
                 testInstrumentationRunnerArguments[argName] = value

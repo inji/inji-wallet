@@ -26,9 +26,9 @@ class CredentialsVerifierInstrumentedTest {
     }
     Log.i(TAG, prettyPrint(liveCredential))
     Log.i(TAG, "using live credential")
-    val result = credentialsVerifier.verify(credential = liveCredential, credentialFormat = liveFormatType)
+    val result = credentialsVerifier.verifyAndGetCredentialStatus(credential = liveCredential, credentialFormat = liveFormatType)
     Log.i(TAG, prettyPrint(result))
-    assertTrue("Credential verification failed: ${result.verificationMessage}", result.verificationStatus)
+    assertTrue("Credential verification failed: ${result.verificationResult.verificationMessage}", result.verificationResult.verificationStatus)
   }
   private companion object {
     const val TAG = "VcVerifierInstrumentedTest"
