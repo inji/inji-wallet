@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useEffect} from 'react';
 import {useTranslation} from 'react-i18next';
 import {
   ErrorMessageOverlay,
@@ -9,7 +9,7 @@ import {Button, Centered, Column, Text} from '../../components/ui';
 import {Theme} from '../../components/ui/styleUtils';
 import {QrLogin} from '../QrLogin/QrLogin';
 import {useScanScreen} from './ScanScreenController';
-import BluetoothStateManager from 'react-native-bluetooth-state-manager';
+import {useIsBluetoothPoweredOn} from '../../shared/hooks/useIsBluetoothPoweredOn';
 import {BackHandler, Linking} from 'react-native';
 import {isIOS, LIVENESS_CHECK} from '../../shared/constants';
 import {BannerNotificationContainer} from '../../components/BannerNotificationContainer';
@@ -42,7 +42,9 @@ export const ScanScreen: React.FC = () => {
       sendVPScreenController.generateAndStoreLogMessage,
     t,
   });
-  const [isBluetoothOn, setIsBluetoothOn] = useState(false);
+  const isBluetoothOn = useIsBluetoothPoweredOn(
+    scanScreenController.isReadyForBluetoothStateCheck,
+  );
   const showErrorModal =
     sendVPScreenController.scanScreenError ||
     (errorModal.show &&
@@ -52,21 +54,6 @@ export const ScanScreen: React.FC = () => {
           VCShareFlowType.MINI_VIEW_SHARE_WITH_SELFIE_OPENID4VP));
 
   const {appService} = useContext(GlobalContext);
-
-  useEffect(() => {
-    if (!scanScreenController.isReadyForBluetoothStateCheck) {
-      return;
-    }
-    (async () => {
-      await BluetoothStateManager.onStateChange(state => {
-        if (state === 'PoweredOff') {
-          setIsBluetoothOn(false);
-        } else {
-          setIsBluetoothOn(true);
-        }
-      }, true);
-    })();
-  }, [isBluetoothOn, scanScreenController.isReadyForBluetoothStateCheck]);
 
   // TODO(kludge): skip running this hook on every render
   useEffect(() => {
@@ -223,7 +210,7 @@ export const ScanScreen: React.FC = () => {
       return allowNearbyDevicesPermissionComponent();
     }
     if (
-      (scanScreenController.isBluetoothDenied || !isBluetoothOn) &&
+      (scanScreenController.isBluetoothDenied || isBluetoothOn === false) &&
       scanScreenController.isReadyForBluetoothStateCheck
     ) {
       return bluetoothIsOffText();
