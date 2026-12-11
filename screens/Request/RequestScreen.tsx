@@ -13,6 +13,7 @@ import {BOTTOM_TAB_ROUTES} from '../../routes/routesConstants';
 import {ProgressingModal} from '../../components/ProgressingModal';
 import {isIOS} from '../../shared/constants';
 import testIDProps from '../../shared/commonUtil';
+import {useQrBrightness} from '../ShareNearby/engagement/useQrBrightness';
 
 type RequestStackParamList = {
   RequestScreen: undefined;
@@ -29,6 +30,17 @@ export const RequestScreen: React.FC = () => {
   const props: RequestScreenProps = {t, controller};
   const [isBluetoothOn, setIsBluetoothOn] = useState(false);
   const navigation = useNavigation<RequestLayoutNavigation>();
+  const isShowingQr =
+    !controller.isNearByDevicesPermissionDenied &&
+    !(
+      (controller.isBluetoothDenied || !isBluetoothOn) &&
+      controller.isReadyForBluetoothStateCheck
+    ) &&
+    !controller.isCheckingBluetoothService &&
+    !controller.isBluetoothDenied &&
+    controller.isWaitingForConnection &&
+    controller.openId4VpUri !== '';
+  useQrBrightness(isShowingQr);
 
   useEffect(() => {
     (async () => {
