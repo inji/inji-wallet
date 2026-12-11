@@ -102,6 +102,13 @@ def reactNativeArchitectures() {
     return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
 }
 
+// Fetching .env properties
+def dotEnv = new Properties()
+def dotEnvFile = file("../../.env")
+if (dotEnvFile.exists()) {
+    dotEnvFile.withInputStream { dotEnv.load(it) }
+}
+
 androidGitVersion {
     baseCode 0
     codeFormat 'MXXNXXPXX'
@@ -127,6 +134,22 @@ android {
                 APP_NAME             : APP_NAME,
                 appAuthRedirectScheme: 'io.mosip.residentapp.inji'
         ]
+        testInstrumentationRunner "io.mosip.residentapp.sdkcontract.testrunner.InstrumentationRunner"
+        [
+                "MIMOTO_HOST"          : "mimotoHost",
+                "VERIFY_HOST"          : "verifyHost",
+                "MOCK_INDIVIDUAL_ID"   : "mockIndividualId",
+                "MOCK_OTP"             : "mockOtp",
+                "MDOC_INDIVIDUAL_ID"   : "mdocIndividualId",
+                "SUNBIRD_POLICY_NAME"  : "sunbirdPolicyName",
+                "SUNBIRD_POLICY_NUMBER": "sunbirdPolicyNumber",
+                "SUNBIRD_DOB"          : "sunbirdDob"
+        ].each { envKey, argName ->
+            def value = dotEnv.getProperty(envKey)?.trim()
+            if (value) {
+                testInstrumentationRunnerArguments[argName] = value
+            }
+        }
     }
 
     splits {
@@ -212,6 +235,7 @@ android {
             versionName defaultConfig.versionName
             dimension "inji"
             resValue "string", "app_name", "Inji"
+            testInstrumentationRunnerArguments["suite"] = "sunbirdFlowSuite,mockSdJwtFlowSuite,mdocFlowSuite"
         }
         inji {
             applicationId "io.mosip.inji.wallet"
@@ -304,6 +328,12 @@ dependencies {
         exclude group: 'org.bouncycastle', module: 'bcpkix-jdk15on'
     }
     implementation("org.bouncycastle:bcutil-jdk18on:1.78")
+
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
+    androidTestImplementation("com.squareup.okhttp3:okhttp:4.12.0")
+    androidTestImplementation("com.google.code.gson:gson:2.10.1")
 
 
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
