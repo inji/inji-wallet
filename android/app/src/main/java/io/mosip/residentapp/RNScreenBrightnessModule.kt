@@ -26,18 +26,21 @@ class RNScreenBrightnessModule(private val reactContext: ReactApplicationContext
     private var isBoostApplied = false
     private var isObservingSettings = false
     private var listenerCount = 0
+    private val userBrightnessSettings = arrayOf(Settings.System.SCREEN_BRIGHTNESS, Settings.System.SCREEN_BRIGHTNESS_MODE)
+    private var userBrightnessSnapshot: Map<String, String?> = emptyMap()
+
     private val settingsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
-            // Window overrides never write Settings. Yield to external brightness/auto-mode changes.
-            if (previousBrightness != null && uri?.lastPathSegment?.contains("brightness", ignoreCase = true) == true) {
-                hasExternalBrightnessChange = true
-                brightnessWindow?.get()?.let { window ->
-                    window.attributes = window.attributes.apply {
-                        screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-                    }
+            val settingName = uri?.lastPathSegment ?: return
+            if (previousBrightness == null || settingName !in userBrightnessSnapshot) return
+            if (readSystemSetting(settingName) == userBrightnessSnapshot[settingName]) return
+            hasExternalBrightnessChange = true
+            brightnessWindow?.get()?.let { window ->
+                window.attributes = window.attributes.apply {
+                    screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
                 }
-                setBoostApplied(false)
             }
+            setBoostApplied(false)
         }
     }
 
@@ -55,7 +58,12 @@ class RNScreenBrightnessModule(private val reactContext: ReactApplicationContext
                         endBoost()
                         brightnessWindow = WeakReference(window)
                         previousBrightness = window.attributes.screenBrightness
-                        reactContext.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, settingsObserver)
+                        userBrightnessSnapshot = userBrightnessSettings.associateWith { readSystemSetting(it) }
+                        userBrightnessSettings.forEach { settingName ->
+                            reactContext.contentResolver.registerContentObserver(
+                                Settings.System.getUriFor(settingName), false, settingsObserver
+                            )
+                        }
                         isObservingSettings = true
                     }
                     if (hasExternalBrightnessChange) {
@@ -104,8 +112,16 @@ class RNScreenBrightnessModule(private val reactContext: ReactApplicationContext
         suspendBoost()
         brightnessWindow = null
         previousBrightness = null
+        userBrightnessSnapshot = emptyMap()
         hasExternalBrightnessChange = false
     }
+
+    private fun readSystemSetting(settingName: String): String? =
+        try {
+            Settings.System.getString(reactContext.contentResolver, settingName)
+        } catch (exception: Exception) {
+            null
+        }
 
     private fun setBoostApplied(applied: Boolean) {
         if (isBoostApplied == applied) return
