@@ -1,10 +1,10 @@
-import React, {useEffect, useState} from 'react';
+import React from 'react';
 import {TFunction, useTranslation} from 'react-i18next';
 import QRCode from 'react-native-qrcode-svg';
 import {Centered, Button, Column, Text} from '../../components/ui';
 import {Theme} from '../../components/ui/styleUtils';
 import {useRequestScreen} from './RequestScreenController';
-import BluetoothStateManager from 'react-native-bluetooth-state-manager';
+import {useIsBluetoothPoweredOn} from '../../shared/hooks/useIsBluetoothPoweredOn';
 import {View} from 'react-native';
 import {ErrorMessageOverlay} from '../../components/MessageOverlay';
 import {NavigationProp, useNavigation} from '@react-navigation/native';
@@ -27,20 +27,8 @@ export const RequestScreen: React.FC = () => {
   const {t} = useTranslation('RequestScreen');
   const controller = useRequestScreen();
   const props: RequestScreenProps = {t, controller};
-  const [isBluetoothOn, setIsBluetoothOn] = useState(false);
+  const isBluetoothOn = useIsBluetoothPoweredOn(true);
   const navigation = useNavigation<RequestLayoutNavigation>();
-
-  useEffect(() => {
-    (async () => {
-      await BluetoothStateManager.onStateChange(state => {
-        if (state === 'PoweredOff') {
-          setIsBluetoothOn(false);
-        } else {
-          setIsBluetoothOn(true);
-        }
-      }, true);
-    })();
-  }, [isBluetoothOn]);
 
   return (
     <Column
@@ -67,7 +55,7 @@ export const RequestScreen: React.FC = () => {
       return <NearByPrompt {...props} />;
     }
     if (
-      (controller.isBluetoothDenied || !isBluetoothOn) &&
+      (controller.isBluetoothDenied || isBluetoothOn === false) &&
       controller.isReadyForBluetoothStateCheck
     ) {
       return <BluetoothPrompt {...props} />;
