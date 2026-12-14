@@ -336,3 +336,91 @@ describe('mdoc display model issuer aliases', () => {
     expect(model.claims[photoId].expiry_date).toBe('2034-08-28');
   });
 });
+
+describe('mdoc display model map-wrapped element values', () => {
+  const photoIdNamespace = 'org.iso.23220.1';
+  const photoIdCredential = (
+    elementIdentifier: string,
+    elementValue: unknown,
+  ) => ({
+    issuerAuth: [{}, {}, {docType: 'org.iso.23220.photoID.1'}],
+    nameSpaces: {
+      [photoIdNamespace]: [
+        {
+          digestID: 0,
+          random: new Uint8Array(16),
+          elementIdentifier,
+          elementValue,
+        },
+      ],
+    },
+  });
+  const claimsFor = (elementIdentifier: string, elementValue: unknown) =>
+    createMdocDisplayModel(
+      photoIdCredential(elementIdentifier, elementValue),
+      templateUrl,
+    ).claims[photoIdNamespace];
+
+  it('createMdocDisplayModel shows birth_date as is when the issuer sends a plain date', () => {
+    const claims = claimsFor('birth_date', '1985-04-29');
+
+    expect(claims.birth_date).toBe('1985-04-29');
+  });
+
+  it('createMdocDisplayModel shows the inner date when the issuer wraps birth_date in a map under its own name', () => {
+    const claims = claimsFor('birth_date', {birth_date: '1985-04-29'});
+
+    expect(claims.birth_date).toBe('1985-04-29');
+  });
+
+  it('createMdocDisplayModel takes the value under the element name even when another entry comes first', () => {
+    const claims = claimsFor('birth_date', {
+      extra: 'not shown',
+      birth_date: '1985-04-29',
+    });
+
+    expect(claims.birth_date).toBe('1985-04-29');
+  });
+
+  it('createMdocDisplayModel trims the time from a wrapped date-time', () => {
+    const claims = claimsFor('expiry_date', {
+      expiry_date: '2030-04-30T00:00:00Z',
+    });
+
+    expect(claims.expiry_date).toBe('2030-04-30');
+  });
+
+  it('createMdocDisplayModel shows the inner value when a text element is wrapped under its own name', () => {
+    const claims = claimsFor('family_name', {family_name: "D'Souza"});
+
+    expect(claims.family_name).toBe('D&apos;Souza');
+  });
+
+  it('createMdocDisplayModel unwraps a wrapped date inside a nested structure', () => {
+    const claims = claimsFor('vehicle_holder', [
+      {family_name_unicode: 'Doe', birth_date: {birth_date: '1985-04-29'}},
+    ]);
+
+    expect(claims.vehicle_holder).toEqual([
+      {family_name_unicode: 'Doe', birth_date: '1985-04-29'},
+    ]);
+  });
+
+  it('createMdocDisplayModel keeps a map that is not named after its element, so templates can read its fields', () => {
+    const claims = claimsFor('place_of_birth', {
+      locality: 'Hubballi',
+      country: 'IN',
+    });
+
+    expect(claims.place_of_birth).toEqual({
+      locality: 'Hubballi',
+      country: 'IN',
+    });
+  });
+
+  it('createMdocDisplayModel keeps an empty map when the issuer sends one', () => {
+    const claims = claimsFor('birth_date', {});
+
+    expect(claims.birth_date).toEqual({});
+  });
+});

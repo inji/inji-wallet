@@ -74,6 +74,17 @@ function toDisplayValue(
     return value.map(item =>
       toDisplayValue(item, elementIdentifier, depth + 1),
     );
+  if (
+    value &&
+    typeof value === 'object' &&
+    Object.prototype.hasOwnProperty.call(value, elementIdentifier)
+  ) {
+    return toDisplayValue(
+      (value as Record<string, unknown>)[elementIdentifier],
+      elementIdentifier,
+      depth + 1,
+    );
+  }
   if (value && typeof value === 'object') {
     const fields: Record<string, DisplayValue> = Object.create(null);
     for (const [key, child] of Object.entries(value))
