@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<instrumentation-suites default-package="io.mosip.residentapp.sdkcontract.suites">
+    <suite name="sunbirdFlowSuite">
+      <class name="SunbirdFlowSuite" />
+    </suite>
+    <suite name="mockSdJwtFlowSuite">
+      <class name="MockSdJwtFlowSuite" />
+    </suite>
+    <suite name="mdocFlowSuite">
+      <class name="MdocFlowSuite" />
+    </suite>
+</instrumentation-suites>
