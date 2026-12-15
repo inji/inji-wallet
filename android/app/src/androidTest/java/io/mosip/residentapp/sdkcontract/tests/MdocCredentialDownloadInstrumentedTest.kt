@@ -100,8 +100,8 @@ class MdocCredentialDownloadInstrumentedTest {
 
   private companion object {
     const val TAG = "MdocCredentialDownloadTest"
-    const val MOCK_ISSUER_ID = "MockMdl"
-    const val CREDENTIAL_CONFIGURATION_ID = "DrivingLicenseCredential"
+    val MOCK_ISSUER_ID get() = SdkContractTestEnv.mdocIssuerId
+    val CREDENTIAL_CONFIGURATION_ID get() = SdkContractTestEnv.mdocCredentialConfigurationId
     const val REDIRECT_URI = "io.mosip.residentapp.inji://oauthredirect"
     val INDIVIDUAL_ID get() = SdkContractTestEnv.mdocIndividualId
     val OTP get() = SdkContractTestEnv.mockOtp

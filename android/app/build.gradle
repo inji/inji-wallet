@@ -102,6 +102,12 @@ def reactNativeArchitectures() {
     return value ? value.split(",") : ["armeabi-v7a", "x86", "x86_64", "arm64-v8a"]
 }
 
+//conversion to camel case
+def envKeyToInstrumentationArg(String envKey) {
+    def parts = envKey.toLowerCase().split("_")
+    return parts[0] + parts.drop(1).collect { it.capitalize() }.join("")
+}
+
 // Fetching .env properties
 def dotEnv = new Properties()
 def dotEnvFile = file("../../.env")
@@ -135,19 +141,13 @@ android {
                 appAuthRedirectScheme: 'io.mosip.residentapp.inji'
         ]
         testInstrumentationRunner "io.mosip.residentapp.sdkcontract.testrunner.InstrumentationRunner"
-        [
-                "MIMOTO_HOST"          : "mimotoHost",
-                "VERIFY_HOST"          : "verifyHost",
-                "MOCK_INDIVIDUAL_ID"   : "mockIndividualId",
-                "MOCK_OTP"             : "mockOtp",
-                "MDOC_INDIVIDUAL_ID"   : "mdocIndividualId",
-                "SUNBIRD_POLICY_NAME"  : "sunbirdPolicyName",
-                "SUNBIRD_POLICY_NUMBER": "sunbirdPolicyNumber",
-                "SUNBIRD_DOB"          : "sunbirdDob"
-        ].each { envKey, argName ->
-            def value = dotEnv.getProperty(envKey)?.trim()
-            if (value) {
-                testInstrumentationRunnerArguments[argName] = value
+        dotEnv.each { envKeyObject, envValueObject ->
+            def envKey = envKeyObject.toString().trim()
+            if (envKey ==~ /^[A-Z][A-Z0-9_]*$/) {
+                def value = envValueObject?.toString()?.trim()
+                if (value) {
+                    testInstrumentationRunnerArguments[envKeyToInstrumentationArg(envKey)] = value
+                }
             }
         }
     }

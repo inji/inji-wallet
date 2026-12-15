@@ -14,6 +14,14 @@ object SdkContractTestEnv {
     val sunbirdPolicyName: String by lazy { argument("sunbirdPolicyName") }
     val sunbirdPolicyNumber: String by lazy { argument("sunbirdPolicyNumber") }
     val sunbirdDob: String by lazy { argument("sunbirdDob") } // yyyy-MM-dd
+    val trustedVerifiers: String by lazy { argument("trustedVerifiers") }
+
+    val stayProtectedIssuerId: String by lazy { argument("stayProtectedIssuerId") }
+    val stayProtectedCredentialConfigurationId: String by lazy { argument("stayProtectedCredentialConfigurationId") }
+    val mockIssuerId: String by lazy { argument("mockIssuerId") }
+    val mockCredentialConfigurationId: String by lazy { argument("mockCredentialConfigurationId") }
+    val mdocIssuerId: String by lazy { argument("mdocIssuerId") }
+    val mdocCredentialConfigurationId: String by lazy { argument("mdocCredentialConfigurationId") }
 
     private fun argument(name: String, trimTrailingSlash: Boolean = false): String =
         InstrumentationRegistry.getArguments().getString(name)

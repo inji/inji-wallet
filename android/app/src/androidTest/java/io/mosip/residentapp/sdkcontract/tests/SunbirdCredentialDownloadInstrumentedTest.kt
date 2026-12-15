@@ -111,8 +111,8 @@ class SunbirdCredentialDownloadInstrumentedTest {
 
   private companion object {
     const val TAG = "SunbirdCredentialDownloadTest"
-    const val STAY_PROTECTED_ISSUER_ID = "StayProtected"
-    const val CREDENTIAL_CONFIGURATION_ID = "InsuranceCredential"
+    val STAY_PROTECTED_ISSUER_ID get() = SdkContractTestEnv.stayProtectedIssuerId
+    val CREDENTIAL_CONFIGURATION_ID get() = SdkContractTestEnv.stayProtectedCredentialConfigurationId
     const val REDIRECT_URI = "io.mosip.residentapp.inji://oauthredirect"
 
     // Sourced from .env for now, will be using api's to create dynamic policy. //TODO

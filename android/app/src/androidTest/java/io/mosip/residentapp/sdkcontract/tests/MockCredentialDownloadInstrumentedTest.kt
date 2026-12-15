@@ -130,8 +130,8 @@ class MockCredentialDownloadInstrumentedTest {
 
     private companion object {
         const val TAG = "MockCredentialDownloadTest"
-        const val MOCK_ISSUER_ID = "Mock"
-        const val CREDENTIAL_CONFIGURATION_ID = "MockVerifiableCredential_SD_JWT"
+        val MOCK_ISSUER_ID get() = SdkContractTestEnv.mockIssuerId
+        val CREDENTIAL_CONFIGURATION_ID get() = SdkContractTestEnv.mockCredentialConfigurationId
         const val REDIRECT_URI = "io.mosip.residentapp.inji://oauthredirect"
 
         val INDIVIDUAL_ID get() = SdkContractTestEnv.mockIndividualId

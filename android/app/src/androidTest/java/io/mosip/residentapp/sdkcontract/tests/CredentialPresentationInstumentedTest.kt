@@ -14,6 +14,7 @@ import io.mosip.openID4VP.authorizationRequest.Verifier
 import io.mosip.openID4VP.authorizationRequest.WalletConfig
 import io.mosip.openID4VP.authorizationResponse.vpTokenSigningResult.VPTokenSigningResult
 import io.mosip.openID4VP.constants.FormatType
+import io.mosip.openID4VP.constants.SpecVersion
 import io.mosip.openID4VP.wallet.Credential
 import io.mosip.residentapp.sdkcontract.SdkContractTestEnv
 import io.mosip.residentapp.sdkcontract.SdkContractTestSupport
@@ -65,16 +66,7 @@ class CredentialPresentationInstrumentedTest {
 
     @Test
     fun presentCredentialToVerifier() {
-        //wallet config for preregistered client
-        val walletConfig = WalletConfig(
-            trustedVerifiers = listOf(
-                Verifier(
-                    clientId = ClientIdentification.PRE_REGISTERED.clientId(VERIFY_HOST),
-                    responseUris = listOf(DCQL_RESPONSE_URI),
-                    allowUnsignedRequest = true,
-                ),
-            ),
-        )
+        val walletConfig = WalletConfig(trustedVerifiers = fetchTrustedVerifiers())
         val openid4vp = OpenID4VP(TRACEABILITY_ID, walletConfig)
 
         val credentialConfigurationId = SdkContractTestSupport.lastCredentialConfigurationId
@@ -239,6 +231,59 @@ class CredentialPresentationInstrumentedTest {
     private fun camelToSnakeCase(key: String): String =
         key.replace(Regex("([a-z0-9])([A-Z])"), "$1_$2").lowercase()
 
+    private fun fetchTrustedVerifiers(): List<Verifier> {
+        val request = Request.Builder()
+            .url(TRUSTED_VERIFIERS_URL)
+            .get()
+            .build()
+
+        httpClient.newCall(request).execute().use { response ->
+            val responseBody = response.body?.string().orEmpty()
+            check(response.isSuccessful) {
+                "trusted verifiers fetch failed: HTTP ${response.code} $responseBody"
+            }
+
+            val hostWithoutScheme = VERIFY_HOST.removePrefix("https://")
+            val verifiersJson = JSONObject(responseBody).optJSONArray("verifiers")
+                ?: error("trusted verifiers response missing 'verifiers' array")
+
+            val verifiers = mutableListOf<Verifier>()
+            for (i in 0 until verifiersJson.length()) {
+                val verifierJson = verifiersJson.getJSONObject(i)
+                val clientId = resolveVerifierTemplate(verifierJson.getString("client_id"), hostWithoutScheme)
+                val responseUris = verifierJson.optJSONArray("response_uris")
+                    ?.let { array -> (0 until array.length()).map { resolveVerifierTemplate(array.getString(it), hostWithoutScheme) } }
+                    ?: emptyList()
+
+                if (responseUris.isEmpty()) continue
+
+                verifiers.add(
+                    Verifier(
+                        clientId = clientId,
+                        responseUris = responseUris,
+                        allowUnsignedRequest = verifierJson.optBoolean("allow_unsigned_request", false),
+                        specVersion = parseSpecVersion(verifierJson.optString("spec_version", "v1")),
+                    ),
+                )
+            }
+
+            check(verifiers.isNotEmpty()) { "No valid trusted verifiers resolved from trusted verifiers config." }
+            Log.i(TAG, "Loaded trusted verifiers count=${verifiers.size}")
+            return verifiers
+        }
+    }
+
+    private fun resolveVerifierTemplate(input: String, hostWithoutScheme: String): String =
+        input.replace("\${mosip.injiverify.host}", hostWithoutScheme)
+
+    private fun parseSpecVersion(raw: String): SpecVersion {
+        return when (raw.trim().lowercase()) {
+            "v1" -> SpecVersion.V1
+            "draft23" -> SpecVersion.DRAFT_23
+            else -> error("Unsupported spec_version '$raw' in trusted verifiers config.")
+        }
+    }
+
     private fun signBytes(dataToSign: ByteArray, algorithm: String): ByteArray {
         Log.i(TAG, "signing – algorithm=$algorithm dataLen=${dataToSign.size}")
         val livePrivateKey = requireNotNull(SdkContractTestSupport.lastHolderPrivateKey) {
@@ -304,7 +349,7 @@ class CredentialPresentationInstrumentedTest {
         //DCQL constants
         val VERIFY_HOST get() = SdkContractTestEnv.verifyHost
         val VP_REQUEST_V2_URL get() = "$VERIFY_HOST/v1/verify/v2/vp-session-request"
-        val DCQL_RESPONSE_URI get() = "$VERIFY_HOST/v1/verify/v2/vp-submission/direct-post"
+        val TRUSTED_VERIFIERS_URL get() = SdkContractTestEnv.trustedVerifiers
 
         //credential configuration id -> how the verifier is identified. Switch an entry to DID to test that flow
         val CLIENT_IDENTIFICATION = mapOf(
