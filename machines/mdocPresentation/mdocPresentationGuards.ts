@@ -39,11 +39,6 @@ export function countApprovedElements(
   }, 0);
 }
 
-// Revoked cards are blocked; expired cards may be shared with a warning.
-export function isShareableCandidate(candidate: MdocCandidate): boolean {
-  return candidate.vc.vcMetadata.isRevoked !== 'TRUE';
-}
-
 /**
  * One shareable card selected per docType, with at least one ticked detail that the card holds
  * (ticked details missing from the card do not count).
@@ -61,9 +56,7 @@ export function hasCompleteSelection(
   return context.matches.every(documentMatch => {
     const docType = documentMatch.requested.docType;
     const selectedCandidate = documentMatch.candidates.find(
-      candidate =>
-        candidate.vc.vcMetadata.id === context.selection[docType] &&
-        isShareableCandidate(candidate),
+      candidate => candidate.vc.vcMetadata.id === context.selection[docType],
     );
     return (
       !!selectedCandidate &&

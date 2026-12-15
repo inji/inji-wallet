@@ -109,6 +109,7 @@ function credential(id: string, expired = false): VC {
     vcMetadata: {
       id,
       format: 'mso_mdoc',
+      isVerified: true,
       isExpired: expired,
       isRevoked: 'FALSE',
       credentialType: `Card ${id}`,
@@ -1184,7 +1185,7 @@ describe('Complete-request consent', () => {
     expect(screen.getByText('request.expiredOn')).toBeOnTheScreen();
   });
 
-  it('still blocks a revoked card', () => {
+  it('lets the holder choose a revoked card, with the revoked notice', () => {
     const revoked = credential('revoked');
     revoked.vcMetadata.isRevoked = 'TRUE';
 
@@ -1196,8 +1197,139 @@ describe('Complete-request consent', () => {
     );
     fireEvent.press(screen.getAllByRole('radio')[0]);
 
-    expect(props.onSelectCard).not.toHaveBeenCalled();
+    expect(props.onSelectCard).toHaveBeenCalledWith(docType, 'revoked');
     expect(screen.getByText('request.revokedCard')).toBeOnTheScreen();
+  });
+
+  it('lets the holder choose a suspended card, with the suspended notice', () => {
+    const suspended = credential('suspended');
+    suspended.vcMetadata.isSuspended = 'TRUE';
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        matches={matchRequest(request, [suspended, credential('valid')])}
+      />,
+    );
+    fireEvent.press(screen.getAllByRole('radio')[0]);
+
+    expect(props.onSelectCard).toHaveBeenCalledWith(docType, 'suspended');
+    expect(screen.getByText('request.suspendedCard')).toBeOnTheScreen();
+  });
+
+  it('shows only the revoked notice when a card is both revoked and suspended', () => {
+    const card = credential('card');
+    card.vcMetadata.isRevoked = 'TRUE';
+    card.vcMetadata.isSuspended = 'TRUE';
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        selection={{[docType]: 'card'}}
+        matches={matchRequest(request, [card, credential('valid')])}
+      />,
+    );
+
+    expect(screen.getByText('request.revokedCard')).toBeOnTheScreen();
+    expect(screen.queryByText('request.suspendedCard')).toBeNull();
+  });
+
+  it('lets the holder choose a pending card, with the pending notice', () => {
+    const pending = credential('pending');
+    pending.vcMetadata.isVerified = false;
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        matches={matchRequest(request, [pending, credential('valid')])}
+      />,
+    );
+    fireEvent.press(screen.getAllByRole('radio')[0]);
+
+    expect(props.onSelectCard).toHaveBeenCalledWith(docType, 'pending');
+    expect(screen.getByText('request.pendingCard')).toBeOnTheScreen();
+  });
+
+  it('shows the pending notice on a card whose status check could not finish', () => {
+    const pending = credential('pending');
+    pending.vcMetadata.isRevoked = 'UNDETERMINED';
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        selection={{[docType]: 'pending'}}
+        matches={matchRequest(request, [pending, credential('valid')])}
+      />,
+    );
+
+    expect(screen.getByText('request.pendingCard')).toBeOnTheScreen();
+  });
+
+  it('shows the status of each card only once when choosing between cards', () => {
+    const revoked = credential('revoked');
+    revoked.vcMetadata.isRevoked = 'TRUE';
+    const pending = credential('pending');
+    pending.vcMetadata.isVerified = false;
+
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        selection={{[docType]: 'pending'}}
+        matches={matchRequest(request, [revoked, pending])}
+      />,
+    );
+
+    expect(screen.getAllByText('request.revokedCard')).toHaveLength(1);
+    expect(screen.getAllByText('request.pendingCard')).toHaveLength(1);
+  });
+
+  it.each([
+    [
+      'revoked',
+      (card: VC) => (card.vcMetadata.isRevoked = 'TRUE'),
+      'request.revokedCard',
+    ],
+    [
+      'suspended',
+      (card: VC) => (card.vcMetadata.isSuspended = 'TRUE'),
+      'request.suspendedCard',
+    ],
+    [
+      'pending',
+      (card: VC) => (card.vcMetadata.isVerified = false),
+      'request.pendingCard',
+    ],
+  ])(
+    'shows the %s status inside the card when it is the only card',
+    (_status, markCard, notice) => {
+      const card = credential('only');
+      markCard(card);
+
+      const screen = render(
+        <MdocRequestReview
+          {...props}
+          selection={{[docType]: 'only'}}
+          matches={matchRequest(request, [card])}
+        />,
+      );
+
+      expect(screen.getAllByText(notice)).toHaveLength(1);
+    },
+  );
+
+  it('shows no status notice for a valid card', () => {
+    const screen = render(
+      <MdocRequestReview
+        {...props}
+        selection={{[docType]: 'one'}}
+        matches={matchRequest(request, [credential('one'), credential('two')])}
+      />,
+    );
+
+    expect(screen.queryByText('request.revokedCard')).toBeNull();
+    expect(screen.queryByText('request.suspendedCard')).toBeNull();
+    expect(screen.queryByText('request.pendingCard')).toBeNull();
+    expect(screen.queryByText('request.expiredBadge')).toBeNull();
   });
 
   it('still lets the holder share anyway when the verifier failed its identity check', () => {

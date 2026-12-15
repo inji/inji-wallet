@@ -11,7 +11,11 @@ import {Icon} from 'react-native-elements';
 import {Theme} from '../../../components/ui/styleUtils';
 import {SelectedCardHeader} from './SelectedCardHeader';
 import {RequestedField} from './RequestedField';
-import {getCardExpiryDate, getRequestedFieldLabel} from './requestUtils';
+import {
+  getCardExpiryDate,
+  getRequestedFieldLabel,
+  hasCardChoices,
+} from './requestUtils';
 import Warning from '../../../assets/shareNearby/warning-amber.svg';
 import type {ToggleField} from './types';
 
@@ -58,6 +62,7 @@ export function RequestedDetails({
         selectedCandidate={selectedCandidate}
         docType={documentMatch.requested.docType}
         requestedCount={availableElements.length}
+        showCardStatus={!hasCardChoices(documentMatch.candidates)}
       />
       {selectedCandidate?.vc.vcMetadata.isExpired && (
         <View style={reviewStyles.expiredPanel}>

@@ -4,7 +4,13 @@ import {View} from 'react-native';
 import {useTranslation} from 'react-i18next';
 import {Text} from '../../../components/ui';
 import type {MdocCandidate} from '../../../shared/mdocPresentation/matching';
-import {docTypeName, getIssuerDisplayName} from './requestUtils';
+import {VerificationStatus} from '../../../shared/Utils';
+import {
+  docTypeName,
+  getCardStatus,
+  getCardStatusLabel,
+  getIssuerDisplayName,
+} from './requestUtils';
 import {IssuerLogo} from './IssuerLogo';
 
 const styles = Theme.ShareNearbyStyles;
@@ -14,12 +20,20 @@ export function SelectedCardHeader({
   selectedCandidate,
   docType,
   requestedCount,
+  showCardStatus = false,
 }: {
   selectedCandidate?: MdocCandidate;
   docType: string;
   requestedCount: number;
+  showCardStatus?: boolean;
 }) {
   const {t} = useTranslation('ShareNearby');
+  const cardStatus =
+    showCardStatus && selectedCandidate && getCardStatus(selectedCandidate);
+  const statusLabelId =
+    cardStatus &&
+    cardStatus !== VerificationStatus.EXPIRED &&
+    getCardStatusLabel(cardStatus);
 
   return (
     <View style={reviewStyles.cardHeader}>
@@ -35,6 +49,9 @@ export function SelectedCardHeader({
             {getIssuerDisplayName(selectedCandidate)}
           </Text>
         ) : null}
+        {!!statusLabelId && (
+          <Text style={styles.small}>{t(statusLabelId)}</Text>
+        )}
       </View>
       {selectedCandidate?.vc.vcMetadata.isExpired ? (
         <Text weight="semibold" style={reviewStyles.expiredChip}>

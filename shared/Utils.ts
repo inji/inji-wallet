@@ -173,4 +173,5 @@ export const enum VerificationStatus {
   REVOKED = 'REVOKED',
   PENDING = 'PENDING',
   EXPIRED = 'EXPIRED',
+  SUSPENDED = 'SUSPENDED',
 }

@@ -519,6 +519,20 @@ describe('openId4VCI Utils', () => {
       expect(result.vcType).toBe('NationalID');
     });
 
+    it('should include isSuspended', () => {
+      const vcMetadata = {
+        credentialType: 'mDL',
+        isVerified: true,
+        isRevoked: 'FALSE',
+        isSuspended: 'TRUE',
+        isExpired: false,
+      } as any;
+      const result = getVcVerificationDetails('success', vcMetadata);
+      expect(result.isSuspended).toBe('TRUE');
+      expect(result.isVerified).toBe(true);
+      expect(result.isRevoked).toBe('FALSE');
+    });
+
     it('should handle revoked credential', () => {
       const vcMetadata = {
         credentialType: 'Passport',

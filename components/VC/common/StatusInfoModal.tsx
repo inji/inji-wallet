@@ -27,6 +27,8 @@ const getStatusIcon = (status: string) => {
       return SvgImage.statusPendingIcon(20, 20);
     case 'expired':
       return SvgImage.statusExpiredIcon(20, 20);
+    case 'suspended':
+      return SvgImage.statusSuspendedIcon(20, 20);
     case 'revoked':
       return SvgImage.statusRevokedIcon(20, 20);
     default:

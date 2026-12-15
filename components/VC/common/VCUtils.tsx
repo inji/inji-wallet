@@ -41,7 +41,13 @@ export const DETAIL_VIEW_DEFAULT_FIELDS = [
 ];
 
 export const STATUS_FIELD_NAME = 'Status';
-export const VC_STATUS_KEYS = ['valid', 'pending', 'expired', 'revoked'];
+export const VC_STATUS_KEYS = [
+  'valid',
+  'pending',
+  'expired',
+  'suspended',
+  'revoked',
+];
 
 //todo UIN & VID to be removed once we get the fields in the wellknown endpoint
 export const CARD_VIEW_ADD_ON_FIELDS = ['UIN', 'VID'];

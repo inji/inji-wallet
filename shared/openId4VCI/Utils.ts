@@ -56,7 +56,9 @@ export function getVcVerificationDetails(
   const credentialType = vcMetadata.credentialType;
   return {
     statusType: statusType,
+    isVerified: vcMetadata.isVerified,
     isRevoked: vcMetadata.isRevoked,
+    isSuspended: vcMetadata.isSuspended,
     isExpired: vcMetadata.isExpired,
     vcType: credentialType,
   };

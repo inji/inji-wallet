@@ -9,7 +9,7 @@ import {getMosipIdentifier} from './commonUtil';
 import {VCFormat} from './VCFormat';
 import {isMosipVC, UUID} from './Utils';
 import {getCredentialType} from '../components/VC/common/VCUtils';
-import {RevocationStatus, RevocationStatusType} from './vcVerifier/VcVerifier';
+import {StatusCheckState, StatusCheckStateType} from './vcVerifier/VcVerifier';
 
 const VC_KEY_PREFIX = 'VC';
 const VC_ITEM_STORE_KEY_REGEX = '^VC_[a-zA-Z0-9_-]+$';
@@ -32,7 +32,8 @@ export class VCMetadata {
   mosipIndividualId: string = '';
   format: string = '';
   isExpired: boolean = false;
-  isRevoked: RevocationStatusType = RevocationStatus.FALSE;
+  isRevoked: StatusCheckStateType = StatusCheckState.FALSE;
+  isSuspended: StatusCheckStateType = StatusCheckState.FALSE;
 
   downloadKeyType: string = '';
   credentialType: string = '';
@@ -52,7 +53,8 @@ export class VCMetadata {
     format = '',
     downloadKeyType = '',
     isExpired = false,
-    isRevoked = RevocationStatus.FALSE,
+    isRevoked = StatusCheckState.FALSE,
+    isSuspended = StatusCheckState.FALSE,
     credentialType = '',
     issuerHost = '',
     lastKnownStatusTimestamp = '',
@@ -70,6 +72,7 @@ export class VCMetadata {
     this.downloadKeyType = downloadKeyType;
     this.isExpired = isExpired;
     this.isRevoked = isRevoked;
+    this.isSuspended = isSuspended;
     this.credentialType = credentialType;
     this.issuerHost = issuerHost;
     this.lastKnownStatusTimestamp = lastKnownStatusTimestamp;
@@ -89,6 +92,7 @@ export class VCMetadata {
       isVerified: vc.isVerified,
       isExpired: vc.isExpired,
       isRevoked: vc.isRevoked,
+      isSuspended: vc.isSuspended,
       mosipIndividualId: vc.mosipIndividualId
         ? vc.mosipIndividualId
         : vc.vcMetadata
@@ -123,9 +127,9 @@ export class VCMetadata {
   // Used for mmkv storage purposes and as a key for components and vc maps
   // Update VC_ITEM_STORE_KEY_REGEX in case of changes in vckey
   getVcKey(): string {
-      return this.timestamp !== ''
-        ? `${VC_KEY_PREFIX}_${this.timestamp}_${this.id}`
-        : `${VC_KEY_PREFIX}_${this.id}`;
+    return this.timestamp !== ''
+      ? `${VC_KEY_PREFIX}_${this.timestamp}_${this.id}`
+      : `${VC_KEY_PREFIX}_${this.id}`;
   }
 
   equals(other: VCMetadata): boolean {
@@ -169,7 +173,8 @@ export const getVCMetadata = (context: object, keyType: string) => {
     timestamp: context.timestamp ?? '',
     isVerified: context.vcMetadata.isVerified ?? false,
     isExpired: context.vcMetadata.isExpired ?? false,
-    isRevoked: context.vcMetadata.isRevoked ?? RevocationStatus.FALSE,
+    isRevoked: context.vcMetadata.isRevoked ?? StatusCheckState.FALSE,
+    isSuspended: context.vcMetadata.isSuspended ?? StatusCheckState.FALSE,
     lastKnownStatusTimestamp: context.vcMetadata.lastKnownStatusTimestamp ?? '',
     mosipIndividualId: getMosipIndividualId(
       context['verifiableCredential'] as VerifiableCredential,

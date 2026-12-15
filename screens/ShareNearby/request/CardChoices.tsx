@@ -4,10 +4,15 @@ import {View} from 'react-native';
 import {Checkbox} from '../../../components/ui/checkbox/Checkbox';
 import {useTranslation} from 'react-i18next';
 import {Text} from '../../../components/ui';
-import {isShareableCandidate} from '../../../machines/mdocPresentation/mdocPresentationGuards';
 import type {MdocCandidate} from '../../../shared/mdocPresentation/matching';
+import {VerificationStatus} from '../../../shared/Utils';
 import type {SelectCard} from './types';
-import {getIssuerLabel} from './requestUtils';
+import {
+  getCardStatus,
+  getCardStatusLabel,
+  getIssuerLabel,
+  hasCardChoices,
+} from './requestUtils';
 import {IssuerLogo} from './IssuerLogo';
 
 const styles = Theme.ShareNearbyStyles;
@@ -25,7 +30,7 @@ export function CardChoices({
   onSelectCard: SelectCard;
 }) {
   const {t} = useTranslation('ShareNearby');
-  if (candidates.length <= 1) return null;
+  if (!hasCardChoices(candidates)) return null;
 
   return (
     <View accessibilityRole="radiogroup" style={reviewStyles.gap}>
@@ -34,14 +39,11 @@ export function CardChoices({
       </Text>
       {candidates.map(candidate => {
         const cardMetadata = candidate.vc.vcMetadata;
-        const isShareable = isShareableCandidate(candidate);
+        const cardStatus = getCardStatus(candidate);
+        const statusLabelId = getCardStatusLabel(cardStatus);
         const cardTitle = cardMetadata.credentialType;
         const issuerLabel = getIssuerLabel(candidate);
-        const statusLabel = !isShareable
-          ? t('request.revokedCard')
-          : cardMetadata.isExpired
-          ? t('request.expiredBadge')
-          : undefined;
+        const statusLabel = statusLabelId && t(statusLabelId);
         return (
           <Checkbox
             key={cardMetadata.id}
@@ -52,7 +54,6 @@ export function CardChoices({
             checked={selectedCandidate === candidate}
             size={22}
             checkedColor={Theme.ShareNearbyColors.accent}
-            disabled={!isShareable}
             onPress={() => onSelectCard(docType, cardMetadata.id)}
             containerStyle={[
               reviewStyles.checkboxBase,
@@ -71,14 +72,15 @@ export function CardChoices({
                   {issuerLabel ? (
                     <Text style={styles.small}>{issuerLabel}</Text>
                   ) : null}
-                  {!isShareable ? (
-                    <Text style={styles.small}>{t('request.revokedCard')}</Text>
-                  ) : (
-                    cardMetadata.isExpired && (
-                      <Text style={[styles.small, reviewStyles.expiredText]}>
-                        {t('request.expiredBadge')}
-                      </Text>
-                    )
+                  {!!statusLabel && (
+                    <Text
+                      style={[
+                        styles.small,
+                        cardStatus === VerificationStatus.EXPIRED &&
+                          reviewStyles.expiredText,
+                      ]}>
+                      {statusLabel}
+                    </Text>
                   )}
                 </View>
               </>
