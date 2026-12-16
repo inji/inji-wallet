@@ -29,14 +29,22 @@ adb connect "$VERIFIER_DEVICE" >/dev/null
 adb connect "$WALLET_DEVICE" >/dev/null
 
 PERMISSIONS="android.permission.BLUETOOTH_CONNECT android.permission.BLUETOOTH_SCAN android.permission.BLUETOOTH_ADVERTISE"
+LOCATION_PERMISSION="android.permission.ACCESS_FINE_LOCATION"
 
 # Grants run on both packages; a grant is skipped quietly if the package does not declare it
 # (for example BLUETOOTH_* on Android 11 and below).
 grant_permissions() {
+  local device="$1"
+  local sdk_version
+  sdk_version="$(adb -s "$device" shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')"
+
   for package in "$APP_ID" "$APP_ID.test"; do
     for permission in $PERMISSIONS; do
-      adb -s "$1" shell pm grant "$package" "$permission" >/dev/null 2>&1
+      adb -s "$device" shell pm grant "$package" "$permission" >/dev/null 2>&1
     done
+    if [ -n "$sdk_version" ] && [ "$sdk_version" -le 30 ]; then
+      adb -s "$device" shell pm grant "$package" "$LOCATION_PERMISSION" >/dev/null 2>&1
+    fi
   done
 }
 
