@@ -1,0 +1,90 @@
+import Foundation
+import DeviceCheck
+import CryptoKit
+import React
+
+/**
+ * Bridges Apple's App Attest service (DCAppAttestService) to React Native so mimoto can verify
+ * that a device key is registered from a genuine, unmodified instance of Inji Wallet.
+ *
+ * iOS counterpart of RNPlayIntegrityModule on Android.
+ * See https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity
+ */
+@objc(RNAppAttestModule)
+class RNAppAttestModule: NSObject, RCTBridgeModule {
+
+  // UserDefaults is cleared on reinstall, matching the App Attest key's own lifecycle
+  // (keys survive app updates but not reinstall, device migration or backup restore).
+  private static let keyIdStorageKey = "inji.appAttest.keyId"
+
+  static func moduleName() -> String! {
+    return "RNAppAttestModule"
+  }
+
+  @objc
+  static func requiresMainQueueSetup() -> Bool {
+    return false
+  }
+
+  private var service: DCAppAttestService {
+    return DCAppAttestService.shared
+  }
+
+  @objc
+  func attest(_ challenge: String,
+              resolve: @escaping RCTPromiseResolveBlock,
+              reject: @escaping RCTPromiseRejectBlock) {
+    guard service.isSupported else {
+      return reject("FEATURE_UNSUPPORTED", "App Attest is not supported on this device", nil)
+    }
+    let attestWith: (String) -> Void = { keyId in
+      let clientDataHash = Data(SHA256.hash(data: Data(challenge.utf8)))
+      self.service.attestKey(keyId, clientDataHash: clientDataHash) { attestation, error in
+        if let error = error {
+          if (error as? DCError)?.code != .serverUnavailable {
+            UserDefaults.standard.removeObject(forKey: RNAppAttestModule.keyIdStorageKey)
+          }
+          return self.rejectWith(error, reject)
+        }
+        guard let attestation = attestation else {
+          return reject("APP_ATTEST_ERROR", "App Attest returned no attestation", nil)
+        }
+        resolve(["keyId": keyId, "attestation": attestation.base64EncodedString()])
+      }
+    }
+
+    if let storedKeyId = UserDefaults.standard.string(forKey: RNAppAttestModule.keyIdStorageKey) {
+      return attestWith(storedKeyId)
+    }
+    service.generateKey { keyId, error in
+      if let error = error {
+        return self.rejectWith(error, reject)
+      }
+      guard let keyId = keyId else {
+        return reject("APP_ATTEST_ERROR", "App Attest returned no key identifier", nil)
+      }
+      UserDefaults.standard.set(keyId, forKey: RNAppAttestModule.keyIdStorageKey)
+      attestWith(keyId)
+    }
+  }
+
+  @objc
+  func resetKey(_ resolve: @escaping RCTPromiseResolveBlock,
+                reject: @escaping RCTPromiseRejectBlock) {
+    UserDefaults.standard.removeObject(forKey: RNAppAttestModule.keyIdStorageKey)
+    resolve(true)
+  }
+
+  private func rejectWith(_ error: Error, _ reject: RCTPromiseRejectBlock) {
+    let code: String
+    switch (error as? DCError)?.code {
+    case .some(.serverUnavailable): code = "SERVER_UNAVAILABLE"
+    case .some(.invalidKey): code = "INVALID_KEY"
+    case .some(.invalidInput): code = "INVALID_INPUT"
+    case .some(.featureUnsupported): code = "FEATURE_UNSUPPORTED"
+    case .some(.unknownSystemFailure): code = "UNKNOWN_SYSTEM_FAILURE"
+    default: code = "APP_ATTEST_ERROR"
+    }
+    reject(code, error.localizedDescription, error)
+  }
+}

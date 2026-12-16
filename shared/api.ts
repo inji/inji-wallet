@@ -110,6 +110,16 @@ export const API_URLS: ApiUrls = {
     buildURL: (accessToken: string): `${string}` =>
       `https://www.googleapis.com/oauth2/v1/userinfo?alt=json&access_token=${accessToken}`,
   },
+  deviceNonce: {
+    method: 'GET',
+    buildURL: (deviceIntegrityEndpoint: string): string =>
+      `${deviceIntegrityEndpoint}/device/nonce`,
+  },
+  deviceRegister: {
+    method: 'POST',
+    buildURL: (deviceIntegrityEndpoint: string): string =>
+      `${deviceIntegrityEndpoint}/device/register`,
+  },
 };
 
 export const API = {
@@ -368,6 +378,8 @@ type ApiUrls = {
   authenticate: Api_Params;
   sendConsent: Api_Params;
   googleAccountProfileInfo: Api_Params;
+  deviceNonce: Api_Params;
+  deviceRegister: Api_Params;
 };
 
 export interface DownloadProps {
