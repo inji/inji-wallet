@@ -9,6 +9,7 @@ import io.mosip.tuvali.common.events.Event
 import io.mosip.tuvali.common.events.SecureChannelEstablishedEvent
 import io.mosip.tuvali.common.events.VerificationStatusEvent
 import io.mosip.tuvali.wallet.Wallet
+import io.mosip.residentapp.sdkcontract.utilities.BleEventPolling
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -50,8 +51,10 @@ class TuvaliWalletInstrumentedTest {
     wallet!!.startConnection(openIdUri)
     Log.i(TAG, "Connecting with URI: $openIdUri")
 
-    val connected = pollEvent(
+    val connected = BleEventPolling.pollEvent(
+      events = walletEvents,
       timeoutMs = CONNECT_TIMEOUT_MS,
+      tag = TAG,
       predicate = { it is SecureChannelEstablishedEvent },
     )
     requireNotNull(connected) { "Secure channel not established within timeout" }
@@ -60,8 +63,10 @@ class TuvaliWalletInstrumentedTest {
     wallet!!.sendData(payload)
     Log.i(TAG, "Sent payload: $payload")
 
-    val sent = pollEvent(
+    val sent = BleEventPolling.pollEvent(
+      events = walletEvents,
       timeoutMs = DATA_TIMEOUT_MS,
+      tag = TAG,
       predicate = { it is DataSentEvent },
     )
     requireNotNull(sent) { "No DataSentEvent within timeout" }
@@ -82,16 +87,6 @@ class TuvaliWalletInstrumentedTest {
       "Did not receive ACCEPTED status ($STATUS_ACCEPTED). Received: $receivedStatus",
       receivedStatus == STATUS_ACCEPTED,
     )
-  }
-
-  private fun pollEvent(timeoutMs: Long, predicate: (Event) -> Boolean): Event? {
-    val deadline = System.currentTimeMillis() + timeoutMs
-    while (System.currentTimeMillis() < deadline) {
-      val event = walletEvents.poll(300, TimeUnit.MILLISECONDS) ?: continue
-      Log.i(TAG, "Wallet event: ${event.javaClass.simpleName}")
-      if (predicate(event)) return event
-    }
-    return null
   }
 
   companion object {

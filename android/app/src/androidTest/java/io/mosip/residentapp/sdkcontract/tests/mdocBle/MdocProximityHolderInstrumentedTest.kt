@@ -30,12 +30,12 @@ import java.security.Signature
 import kotlin.time.Duration.Companion.milliseconds
 
 @RunWith(AndroidJUnit4::class)
-class MdocProximityHolderAutomationInstrumentedTest {
+class MdocProximityHolderInstrumentedTest {
 
     @Test
     fun presenterAndOpenId4Vp_startSession_emitQr_andCancelWithoutReader() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val holderFlow = HolderMdocAutomationFlow(
+        val holderFlow = HolderMdocFlow(
             presenter = MdocPresenter(context),
             openId4VP = OpenID4VP(SdkContractTestSupport.TRACEABILITY_ID, WalletConfig()),
             downloadedMdoc = resolveDownloadedMdoc(),
@@ -85,7 +85,7 @@ class MdocProximityHolderAutomationInstrumentedTest {
         ).getOrElse { throw AssertionError("Mdoc session failed with exception: ${it.message}", it) }
         assertTrue(
             "Unexpected mdoc session result after hold/cancel window. Received: $result",
-          result is MdocResult.Completed || result is MdocResult.Cancelled || result is MdocResult.Declined,
+          result is MdocResult.Completed || result is MdocResult.Cancelled,
         )
 
         presenterJob.cancelAndJoin()
@@ -123,7 +123,7 @@ class MdocProximityHolderAutomationInstrumentedTest {
         }
     }
 
-    private data class HolderMdocAutomationFlow(
+    private data class HolderMdocFlow(
         val presenter: MdocPresenter,
         val openId4VP: OpenID4VP,
         val downloadedMdoc: String,

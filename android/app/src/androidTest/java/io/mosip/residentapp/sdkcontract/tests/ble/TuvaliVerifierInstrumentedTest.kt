@@ -8,6 +8,7 @@ import io.mosip.tuvali.common.events.DataReceivedEvent
 import io.mosip.tuvali.common.events.Event
 import io.mosip.tuvali.common.events.SecureChannelEstablishedEvent
 import io.mosip.tuvali.verifier.Verifier
+import io.mosip.residentapp.sdkcontract.utilities.BleEventPolling
 import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -15,7 +16,6 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.LinkedBlockingQueue
-import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class TuvaliVerifierInstrumentedTest {
@@ -48,14 +48,18 @@ class TuvaliVerifierInstrumentedTest {
     Log.i(TAG, "TUVALI_URI=$uri")
     Log.i(TAG, "Waiting for wallet to connect and send data")
 
-    val connected = pollEvent(
+    val connected = BleEventPolling.pollEvent(
+      events = verifierEvents,
       timeoutMs = CONNECT_TIMEOUT_MS,
+      tag = TAG,
       predicate = { it is SecureChannelEstablishedEvent },
     )
     requireNotNull(connected) { "Secure channel not established within timeout" }
 
-    val dataEvent = pollEvent(
+    val dataEvent = BleEventPolling.pollEvent(
+      events = verifierEvents,
       timeoutMs = DATA_TIMEOUT_MS,
+      tag = TAG,
       predicate = { it is DataReceivedEvent },
     ) as DataReceivedEvent?
     requireNotNull(dataEvent) { "No DataReceivedEvent within timeout" }
@@ -65,18 +69,7 @@ class TuvaliVerifierInstrumentedTest {
     verifier!!.sendVerificationStatus(STATUS_ACCEPTED)
     Log.i(TAG, "Sent verification status: $STATUS_ACCEPTED")
 
-    // Keep the connection open so the status reaches the wallet before tearDown disconnects.
     Thread.sleep(STATUS_DELIVERY_WAIT_MS)
-  }
-
-  private fun pollEvent(timeoutMs: Long, predicate: (Event) -> Boolean): Event? {
-    val deadline = System.currentTimeMillis() + timeoutMs
-    while (System.currentTimeMillis() < deadline) {
-      val event = verifierEvents.poll(300, TimeUnit.MILLISECONDS) ?: continue
-      Log.i(TAG, "Verifier event: ${event.javaClass.simpleName}")
-      if (predicate(event)) return event
-    }
-    return null
   }
 
   companion object {

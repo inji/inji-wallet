@@ -81,7 +81,7 @@ adb -s <device-ip:port> shell am instrument -w \
   -e mockIndividualId "<MOCK_INDIVIDUAL_ID>" \
   -e mockOtp "<MOCK_OTP>" \
   -e mdocIndividualId "<MDOC_INDIVIDUAL_ID>" \
-  -e sunbirdPolicyName "<SUNBIRD_POLICY_NAME>" \
+  -e sunbirdPolicyName "'<SUNBIRD_POLICY_NAME>'" \
   -e sunbirdPolicyNumber "<SUNBIRD_POLICY_NUMBER>" \
   -e sunbirdDob "<SUNBIRD_DOB>" \
   -e stayProtectedIssuerId "<STAY_PROTECTED_ISSUER_ID>" \
