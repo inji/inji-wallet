@@ -30,7 +30,7 @@ class MdocCredentialDownloadInstrumentedTest {
   @Test
   fun downloadsRealCredentialFromTrustedIssuer(){
     val runtimeConfig = MimotoIssuerConfigResolver.resolve(
-      issuerId = MOCK_ISSUER_ID,
+      issuerId = MDOC_ISSUER_ID,
       credentialConfigurationId = CREDENTIAL_CONFIGURATION_ID,
     )
     val vciClient = VCIClient(TRACEABILITY_ID)
@@ -100,7 +100,7 @@ class MdocCredentialDownloadInstrumentedTest {
 
   private companion object {
     const val TAG = "MdocCredentialDownloadTest"
-    val MOCK_ISSUER_ID get() = SdkContractTestEnv.mdocIssuerId
+    val MDOC_ISSUER_ID get() = SdkContractTestEnv.mdocIssuerId
     val CREDENTIAL_CONFIGURATION_ID get() = SdkContractTestEnv.mdocCredentialConfigurationId
     const val REDIRECT_URI = "io.mosip.residentapp.inji://oauthredirect"
     val INDIVIDUAL_ID get() = SdkContractTestEnv.mdocIndividualId
