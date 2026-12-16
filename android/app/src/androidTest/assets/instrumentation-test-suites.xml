@@ -9,4 +9,7 @@
     <suite name="mdocFlowSuite">
       <class name="MdocFlowSuite" />
     </suite>
+    <suite name="mdocProximityFlowSuite">
+      <class name="MdocProximityFlowSuite" />
+    </suite>
 </instrumentation-suites>

@@ -243,9 +243,10 @@ class CredentialPresentationInstrumentedTest {
                 "trusted verifiers fetch failed: HTTP ${response.code} $responseBody"
             }
 
-            val hostWithoutScheme = VERIFY_HOST.removePrefix("https://")
-            val verifiersJson = JSONObject(responseBody).optJSONArray("verifiers")
-                ?: error("trusted verifiers response missing 'verifiers' array")
+            val hostWithoutScheme = VERIFY_HOST.removePrefix("https://").removePrefix("http://")
+            val root = JSONObject(responseBody)
+            val verifiersJson = root.optJSONObject("response")?.optJSONArray("verifiers")
+                ?: error("trusted verifiers response missing 'response.verifiers' array")
 
             val verifiers = mutableListOf<Verifier>()
             for (i in 0 until verifiersJson.length()) {
