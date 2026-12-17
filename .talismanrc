@@ -374,7 +374,7 @@ fileignoreconfig:
 - filename: screens/Home/MyVcsTab.tsx
   checksum: 68ff83c5d9062fbc077d008956fa654540253c52ce68d7105c175c51562b3dc9
 - filename: package-lock.json
-  checksum: 462a7048cd8984bb6c71689138e0d9acf0d598164401e91a741d27bb8a3bdbef
+  checksum: b7c1851201e356bf0376f62cf36c4ba484a96f788016f3ef2e70c7fc4125de87
 - filename: screens/IntroSliders/secureShareIntro.tsx
   checksum: ea51350b13ce6287c8965d177bfef275e117e16e42c119f46c738a444dfc0beb
 - filename: shared/backupUtils/restoreData.ts

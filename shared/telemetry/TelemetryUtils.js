@@ -16,30 +16,37 @@ import {TelemetryConstants} from './TelemetryConstants';
 
 export function sendStartEvent(data) {
   //telemetry.start({}, '', '', data, {});
+  console.log('[Telemetry] sendStartEvent');
 }
 
 export function sendEndEvent(data) {
   //telemetry.end(data, {});
+  console.log('[Telemetry] sendEndEvent');
 }
 
 export function sendImpressionEvent(data) {
   //telemetry.impression(data, {});
+  console.log('[Telemetry] sendImpressionEvent');
 }
 
 export function sendInteractEvent(data) {
   //telemetry.interact(data, {});
+  console.log('[Telemetry] sendInteractEvent');
 }
 
 export function sendAppInfoEvent(data) {
   //telemetry.appinfo(data);
+  console.log('[Telemetry] sendAppInfoEvent');
 }
 
 export function sendErrorEvent(data) {
   //telemetry.error(data, {});
+  console.log('[Telemetry] sendErrorEvent');
 }
 
 export function initializeTelemetry(config) {
   //telemetry.initialize(config);
+  console.log('[Telemetry] initializeTelemetry');
 }
 
 export function getTelemetryConfigData() {
