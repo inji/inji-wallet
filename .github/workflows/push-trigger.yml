@@ -121,7 +121,7 @@ jobs:
       - name: Build uitest-inji-wallet with Maven
         run: |
           cd ${{ env.SERVICE_LOCATION}}
-          mvn -U -B package -DskipTests -Dmaven.wagon.http.retryHandler.count=2 --file pom.xml -s $GITHUB_WORKSPACE/settings.xml
+          mvn -U -B package -DskipTests -Dmaven.wagon.http.retryHandler.count=2 -Daether.transport.http.retryHandler.count=5 --file pom.xml -s $GITHUB_WORKSPACE/settings.xml
 
       - name: Ready the springboot artifacts
         if: ${{ !contains(github.ref, 'master') || !contains(github.ref, 'main') }}
