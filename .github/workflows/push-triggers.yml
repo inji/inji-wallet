@@ -79,13 +79,10 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager \
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0" \
@@ -93,6 +90,7 @@ jobs:
             "emulator" \
             "platforms;android-35" \
             "system-images;android-35;google_apis;x86_64"
+          sdkmanager --list_installed | grep -E 'platform-tools|platforms;android-(35|36)|build-tools;36.0.0|ndk;27.0.12077973|emulator|system-images;android-35'
 
       - name: Install JavaScript dependencies
         run: npm ci
