@@ -79,10 +79,25 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Locate Android SDK
+        shell: bash
+        run: |
+          ANDROID_SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$ANDROID_SDK/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -1)"
+          test -n "$SDKMANAGER" || { echo "sdkmanager not found under $ANDROID_SDK/cmdline-tools"; exit 1; }
+          echo "ANDROID_HOME=$ANDROID_SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          printf '%s\n' \
+            "$ANDROID_SDK/platform-tools" \
+            "$ANDROID_SDK/emulator" \
+            "$ANDROID_SDK/cmdline-tools/latest/bin" \
+            "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install \
+          yes | "$ANDROID_SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_SDKMANAGER" --install \
             "platform-tools" \
             "platforms;android-36" \
             "build-tools;36.0.0" \
@@ -90,7 +105,7 @@ jobs:
             "emulator" \
             "platforms;android-35" \
             "system-images;android-35;google_apis;x86_64"
-          sdkmanager --list_installed | grep -E 'platform-tools|platforms;android-(35|36)|build-tools;36.0.0|ndk;27.0.12077973|emulator|system-images;android-35'
+          "$ANDROID_SDKMANAGER" --list_installed | grep -E 'platform-tools|platforms;android-(35|36)|build-tools;36.0.0|ndk;27.0.12077973|emulator|system-images;android-35'
 
       - name: Install JavaScript dependencies
         run: npm ci
