@@ -110,6 +110,21 @@ jobs:
       - name: Install JavaScript dependencies
         run: npm ci
 
+      - name: Connect to WireGuard
+        env:
+          WIREGUARD_CONFIG: ${{ secrets.WIREGUARD_CONFIG }}
+        run: |
+          test -n "$WIREGUARD_CONFIG" || {
+            echo "WIREGUARD_CONFIG secret is not configured"
+            exit 1
+          }
+          sudo apt-get update
+          sudo apt-get install -y wireguard
+          umask 077
+          printf '%s\n' "$WIREGUARD_CONFIG" | sudo tee /tmp/inji-wg0.conf >/dev/null
+          sudo wg-quick up /tmp/inji-wg0.conf
+          sudo wg show
+
       - name: Apply configured instrumentation secrets
         shell: bash
         env:
@@ -185,6 +200,14 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: cd android && ./gradlew :app:connectedResidentappDebugAndroidTest
+
+      - name: Disconnect WireGuard
+        if: always()
+        run: |
+          if sudo test -f /tmp/inji-wg0.conf; then
+            sudo wg-quick down /tmp/inji-wg0.conf || true
+          fi
+          sudo rm -f /tmp/inji-wg0.conf
 
       - name: Upload instrumentation test reports
         if: always()
