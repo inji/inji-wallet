@@ -112,7 +112,7 @@ jobs:
 
       - name: Connect to WireGuard
         env:
-          WIREGUARD_CONFIG: ${{ secrets.WIREGUARD_CONFIG }}
+          WIREGUARD_CONFIG: ${{ secrets.INSTRUMENT_TESTS_WIREGAURD_CONFIG }}
         run: |
           test -n "$WIREGUARD_CONFIG" || {
             echo "WIREGUARD_CONFIG secret is not configured"
