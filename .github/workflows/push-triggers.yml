@@ -112,10 +112,14 @@ jobs:
 
       - name: Connect to WireGuard
         env:
-          WIREGUARD_CONFIG: ${{ secrets.INSTRUMENT_TESTS_WIREGAURD_CONFIG }}
+          WIREGUARD_CONFIG: ${{ secrets.INSTRUMENT_TESTS_WIREGUARD_CONFIG }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           test -n "$WIREGUARD_CONFIG" || {
-            echo "WIREGUARD_CONFIG secret is not configured"
+            echo "Secret INSTRUMENT_TESTS_WIREGUARD_CONFIG is not configured or is unavailable"
+            if [[ "$GITHUB_EVENT_NAME" == "pull_request" && -n "$PR_HEAD_REPOSITORY" && "$GITHUB_REPOSITORY" != "$PR_HEAD_REPOSITORY" ]]; then
+              echo "Secrets are not available to workflows triggered by pull requests from forks"
+            fi
             exit 1
           }
           sudo apt-get update
