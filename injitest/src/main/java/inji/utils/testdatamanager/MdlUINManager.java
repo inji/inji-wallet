@@ -13,7 +13,7 @@ public class MdlUINManager {
   static {
     String uin = InjiWalletConfigManager.getproperty("mdl_uin");
     if (uin == null || uin.isEmpty()) {
-      throw new IllegalStateException("Configuration 'mdl_uin' is not set");
+      throw new IllegalStateException("Configuration 'mld_uin' is not set");
     }
 
     for (int i = 0; i < 5; i++) {

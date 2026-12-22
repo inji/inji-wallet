@@ -519,6 +519,20 @@ describe('openId4VCI Utils', () => {
       expect(result.vcType).toBe('NationalID');
     });
 
+    it('should include isSuspended', () => {
+      const vcMetadata = {
+        credentialType: 'mDL',
+        isVerified: true,
+        isRevoked: 'FALSE',
+        isSuspended: 'TRUE',
+        isExpired: false,
+      } as any;
+      const result = getVcVerificationDetails('success', vcMetadata);
+      expect(result.isSuspended).toBe('TRUE');
+      expect(result.isVerified).toBe(true);
+      expect(result.isRevoked).toBe('FALSE');
+    });
+
     it('should handle revoked credential', () => {
       const vcMetadata = {
         credentialType: 'Passport',
@@ -692,13 +706,17 @@ describe('openId4VCI Utils', () => {
       );
     });
 
+    it('uses a jwk proof header when an mso_mdoc issuer advertises cose_key', () => {
+      expect(selectBindingMethod(['cose_key'])).toBe(BindingMethod.JWK);
+    });
+
     it('falls back to did:jwk when the issuer advertises nothing', () => {
       expect(selectBindingMethod([])).toBe(BindingMethod.DID_JWK);
       expect(selectBindingMethod(undefined as any)).toBe(BindingMethod.DID_JWK);
     });
 
     it('falls back to did:jwk when no advertised method is supported', () => {
-      expect(selectBindingMethod(['cose_key', 'x5c'])).toBe(
+      expect(selectBindingMethod(['x5c', 'did:web'])).toBe(
         BindingMethod.DID_JWK,
       );
     });
@@ -1000,13 +1018,15 @@ describe('openId4VCI Utils', () => {
   });
 
   describe('getJWK edge cases', () => {
-    it('should return JWK for ES256 key type on non-Android', async () => {
-      const publicKey = new Uint8Array(65);
-      publicKey[0] = 0x04;
-      const result = await getJWK(publicKey, 'ES256');
-      expect(result).toBeDefined();
-      expect(result.kty).toBe('EC');
-      expect(result.crv).toBe('P-256');
+    it('should read the ES256 JWK from the PEM public key', async () => {
+      const jose = jest.requireMock('node-jose');
+
+      await getJWK('es256-public-key-pem', 'ES256');
+
+      expect(jose.JWK.asKey).toHaveBeenCalledWith(
+        'es256-public-key-pem',
+        'pem',
+      );
     });
   });
 });

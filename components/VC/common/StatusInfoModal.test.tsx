@@ -7,12 +7,13 @@ jest.mock('../../ui/svg', () => ({
     statusValidIcon: () => 'ValidIcon',
     statusPendingIcon: () => 'PendingIcon',
     statusExpiredIcon: () => 'ExpiredIcon',
+    statusSuspendedIcon: () => 'SuspendedIcon',
     statusRevokedIcon: () => 'RevokedIcon',
   },
 }));
 
 jest.mock('./VCUtils', () => ({
-  VC_STATUS_KEYS: ['valid', 'pending', 'expired', 'revoked'],
+  VC_STATUS_KEYS: ['valid', 'pending', 'expired', 'suspended', 'revoked'],
 }));
 
 jest.mock('../../../shared/commonUtil', () => ({

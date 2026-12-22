@@ -32,18 +32,20 @@ describe('defaultWalletConfig', () => {
     });
   });
 
-  it('supports redirect_uri, decentralized_identifier and pre-registered client_id prefixes', () => {
+  it('supports redirect_uri, decentralized_identifier, pre-registered, x509_hash and x509_san_dns client_id prefixes', () => {
     expect(defaultWalletConfig.client_id_prefixes_supported).toEqual([
       'redirect_uri',
       'decentralized_identifier',
       'pre-registered',
+      'x509_hash',
+      'x509_san_dns',
     ]);
   });
 
-  it('supports EdDSA for request object signing', () => {
+  it('supports EdDSA and ES256 for request object signing', () => {
     expect(
       defaultWalletConfig.request_object_signing_alg_values_supported,
-    ).toEqual(['EdDSA']);
+    ).toEqual(['EdDSA', 'ES256']);
   });
 
   it('supports ECDH-ES for authorization encryption alg', () => {

@@ -46,6 +46,7 @@ jest.mock('../../components/MessageOverlay', () => ({
 jest.mock('@react-navigation/native', () => ({
   useNavigation: () => ({navigate: jest.fn(), goBack: jest.fn()}),
   NavigationProp: jest.fn(),
+  NavigationContext: require('react').createContext(undefined),
 }));
 
 jest.mock('../../routes/routesConstants', () => ({

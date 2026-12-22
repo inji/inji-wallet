@@ -71,7 +71,7 @@ sequenceDiagram
         wallet->>issuer: 5. Initial request to interactive authorization endpoint <br/>POST Content-Type: application/x-www-form-urlencoded /iar<br/>{response_type="code", client_id, code_challenge, code_challenge_method:"S256", redirect_uri, interaction_types_supported=openid4vp_presentation, <br/>authorization_details=[{"type": "openid_credential", "credential_configuration_id": "UniversityDegreeCredential" }]}
         issuer->>wallet: 6. 200 Interactive Authorization Response
         Note over wallet,issuer: II. Presentation Flow with Issuer
-        Note over wallet, issuer: The response body has the structure<br/>{status:"require_interaction", type:"openid4vp_presentation", auth_session:"..random string",<br/>//Presentation request<br/>openid4vp_request: {standard OVP request with response_mode "iae_post" or "iae_post.jwt"; "iar_post" and "iar_post.jwt" are supported for backward compatibility}}
+        Note over wallet, issuer: The response body has the structure<br/>{status:"require_interaction", type:"openid4vp_presentation", auth_session:"..random string",<br/>//Presentation request<br/>openid4vp_request: {standard OVP request with response_mode "iae_post" or "iae_post.jwt"<br/>("iar_post" and "iar_post.jwt" are supported for backward compatibility)}}
         wallet->>wallet: 7. Validate the Interactive Authorization Response and validate openid4vp_request
         wallet->>wallet: 8. Filter the Wallet's downloaded credential(s) which satisfies presentation request criteria
         wallet->>user: 9. Display the list of filtered credentials for user to select

@@ -16,8 +16,8 @@ import {isAndroid, isIOS} from '../constants';
 import {VCFormat} from '../VCFormat';
 import VCVerifier, {
   CredentialStatusResult,
-  RevocationStatus,
-  RevocationStatusType,
+  StatusCheckState,
+  StatusCheckStateType,
   VerificationSummaryResult,
 } from '../vcVerifier/VcVerifier';
 // FIXME: Ed25519Signature2018 not fully supported yet.
@@ -113,6 +113,9 @@ async function verifyCredentialForIos(
       credentialFormat,
     );
     verificationResponse.isRevoked = await checkIsStatusRevoked(statusArray);
+    verificationResponse.isSuspended = await checkIsStatusSuspended(
+      statusArray,
+    );
   }
   return verificationResponse;
 }
@@ -201,6 +204,9 @@ async function handleVcVerifierResponse(
       verificationMessage: verificationResult.verificationMessage,
       verificationErrorCode: verificationResult.verificationErrorCode,
       isRevoked: isRevoked,
+      isSuspended: await checkIsStatusSuspended(
+        verificationResult.credentialStatus,
+      ),
     };
   } catch (error) {
     console.error(
@@ -232,11 +238,11 @@ const handleStatusListVCVerification = (
 
 export async function checkIsStatusRevoked(
   vcStatus: Record<string, CredentialStatusResult>,
-): Promise<RevocationStatusType> {
-  if (!vcStatus || !Object.keys(vcStatus).length) return RevocationStatus.FALSE;
+): Promise<StatusCheckStateType> {
+  if (!vcStatus || !Object.keys(vcStatus).length) return StatusCheckState.FALSE;
 
   const revocationStatus = vcStatus['revocation'] as CredentialStatusResult;
-  if (!revocationStatus) return RevocationStatus.FALSE;
+  if (!revocationStatus) return StatusCheckState.FALSE;
 
   const {isValid, error} = revocationStatus;
 
@@ -245,7 +251,7 @@ export async function checkIsStatusRevoked(
     if (isIOS()) {
       handleStatusListVCVerification(revocationStatus, 'valid');
     }
-    return RevocationStatus.FALSE;
+    return StatusCheckState.FALSE;
   }
 
   // if there is an error fetching revocation status itself, throw error (isValid = true, error = Error)
@@ -253,7 +259,7 @@ export async function checkIsStatusRevoked(
     console.error(
       `Error fetching revocation status. Error: ${error.code}, Message: ${error.message}`,
     );
-    return RevocationStatus.UNDETERMINED;
+    return StatusCheckState.UNDETERMINED;
   }
   // There is no error fetching revocation status, but the status is invalid (isValid = false, error = undefined) - VC is revoked
   // Validate the valid statuses statusList VC for iOS
@@ -262,7 +268,18 @@ export async function checkIsStatusRevoked(
   }
   console.error(`Credential is revoked`);
   // If revocation status is invalid, the credential is revoked
-  return RevocationStatus.TRUE;
+  return StatusCheckState.TRUE;
+}
+
+export async function checkIsStatusSuspended(
+  vcStatus: Record<string, CredentialStatusResult>,
+): Promise<StatusCheckStateType> {
+  const suspensionStatus = vcStatus?.['suspension'];
+  if (!suspensionStatus || suspensionStatus.isValid) {
+    return StatusCheckState.FALSE;
+  }
+  if (suspensionStatus.error) return StatusCheckState.UNDETERMINED;
+  return StatusCheckState.TRUE;
 }
 
 function createSuccessfulVerificationResult(): VerificationResult {
@@ -301,7 +318,8 @@ export interface VerificationResult {
   isVerified: boolean;
   verificationMessage: string;
   verificationErrorCode: string;
-  isRevoked?: RevocationStatusType;
+  isRevoked?: StatusCheckStateType;
+  isSuspended?: StatusCheckStateType;
 }
 
 //TODO: Implement status list VC verification for iOS.

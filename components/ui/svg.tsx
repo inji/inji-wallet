@@ -63,6 +63,7 @@ import StatusValidIcon from '../../assets/Status_Valid_Icon.svg';
 import StatusPendingIcon from '../../assets/Status_Pending_Icon.svg';
 import StatusExpiredIcon from '../../assets/Status_Expired_Icon.svg';
 import StatusRevokedIcon from '../../assets/Status_Revoked_Icon.svg';
+import StatusSuspendedIcon from '../../assets/Status_Suspended_Icon.svg';
 import WalletActivatedIcon from '../../assets/Wallet_Activated_Icon.svg';
 import WalletUnActivatedIcon from '../../assets/Wallet_UnActivated_Icon.svg';
 import WalletActivatedLargeIcon from '../../assets/Wallet_Activated_Large_Icon.svg';
@@ -71,8 +72,13 @@ import DoneIcon from '../../assets/done-icon.svg';
 import CircleArrowRight from '../../assets/arrow-circle-broken-right.svg';
 
 export class SvgImage {
-  static selectedCheckBox(color = '#951F6F') {
-    return <SelectedCheckBox color1={color} />;
+  static selectedCheckBox(color = '#951F6F', size?: number) {
+    return (
+      <SelectedCheckBox
+        color1={color}
+        {...(size ? {width: size, height: size} : {})}
+      />
+    );
   }
   static copyIcon(): React.ReactNode {
     return (
@@ -668,6 +674,16 @@ export class SvgImage {
         width={width}
         height={height}
         {...testIDProps('statusRevokedIcon')}
+      />
+    );
+  }
+
+  static statusSuspendedIcon(width = 24, height = 24) {
+    return (
+      <StatusSuspendedIcon
+        width={width}
+        height={height}
+        {...testIDProps('statusSuspendedIcon')}
       />
     );
   }

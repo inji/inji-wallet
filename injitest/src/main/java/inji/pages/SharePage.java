@@ -207,15 +207,16 @@ public class SharePage extends BasePage {
     }
 
     private boolean isIosCameraPermissionAllowFlow() {
-        Object cap = driver.getCapabilities().getCapability("platformVersion");
-        String version = cap != null ? cap.toString() : InjiWalletConfigManager.getPlatformVersion();
-        if (version == null || version.isBlank()) {
+        String platformVersion = InjiWalletConfigManager.getproperty("browserstack_platformVersion");
+        if (platformVersion == null || platformVersion.trim().isEmpty()) {
             return false;
         }
         try {
-            return Integer.parseInt(version.trim().split("\\.")[0]) > 16;
+            String majorVersion = platformVersion.split("\\.")[0].trim();
+            return Integer.parseInt(majorVersion) > 16;
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Invalid iOS platformVersion: " + version, e);
+          throw new IllegalArgumentException(
+            "Invalid browserstack_platformVersion: " + platformVersion, e);
         }
     }
 }
