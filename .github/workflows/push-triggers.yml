@@ -119,13 +119,14 @@ jobs:
             if [[ "$GITHUB_EVENT_NAME" == "pull_request" && -n "$PR_HEAD_REPOSITORY" && "$GITHUB_REPOSITORY" != "$PR_HEAD_REPOSITORY" ]]; then
               echo "Secrets are not available to workflows triggered by pull requests from forks"
             fi
-            exit 1Expand commentComment on lines R118 to R123
+            exit 1
           }
           sudo apt-get update
           sudo apt-get install -y wireguard
           umask 077
-          printf '%s\n' "$WIREGUARD_CONFIG" | sudo tee /tmp/inji-wg0.conf >/dev/null
-          sudo wg-quick up /tmp/inji-wg0.conf
+          printf '%s\n' "$WIREGUARD_CONFIG" | sudo tee /etc/wireguard/inji-wg0.conf >/dev/null
+          sudo chmod 600 /etc/wireguard/inji-wg0.conf
+          sudo wg-quick up inji-wg0
           sudo wg show
 
       - name: Apply configured instrumentation secrets
@@ -207,10 +208,10 @@ jobs:
       - name: Disconnect WireGuard
         if: always()
         run: |
-          if sudo test -f /tmp/inji-wg0.conf; then
-            sudo wg-quick down /tmp/inji-wg0.conf || true
+          if sudo test -f /etc/wireguard/inji-wg0.conf; then
+            sudo wg-quick down inji-wg0 || true
           fi
-          sudo rm -f /tmp/inji-wg0.conf
+          sudo rm -f /etc/wireguard/inji-wg0.conf
 
       - name: Upload instrumentation test reports
         if: always()
