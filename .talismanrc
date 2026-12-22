@@ -783,4 +783,6 @@ fileignoreconfig:
   checksum: a40f5397ee79cd387de5e8a5d4b9d60c608f95128519a7075690bb9241419020
 - filename: shared/mdocPresentation/trustedReaderRoots.test.ts
   checksum: f1b0c5e1a7685adaf4bfec3bb3a1265db940e63ff19cbb840777f66ca4bdb039
+- filename: docs/presentation-during-issuance-support.md
+  checksum: 4d4797a158e01c1f205b7db2483d98811e5c05e021f92c61aa681fa159b09b9d
 version: "1.0"
