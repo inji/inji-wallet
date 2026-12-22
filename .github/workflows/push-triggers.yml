@@ -58,6 +58,181 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_INJI_TEAM }}
         if: failure()
+  instrumented-android-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Locate Android SDK
+        shell: bash
+        run: |
+          ANDROID_SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$(find "$ANDROID_SDK/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -1)"
+          test -n "$SDKMANAGER" || { echo "sdkmanager not found under $ANDROID_SDK/cmdline-tools"; exit 1; }
+          echo "ANDROID_HOME=$ANDROID_SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+          printf '%s\n' \
+            "$ANDROID_SDK/platform-tools" \
+            "$ANDROID_SDK/emulator" \
+            "$ANDROID_SDK/cmdline-tools/latest/bin" \
+            "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
+
+      - name: Install Android SDK packages
+        run: |
+          yes | "$ANDROID_SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.0.12077973" \
+            "emulator" \
+            "platforms;android-35" \
+            "system-images;android-35;google_apis;x86_64"
+          "$ANDROID_SDKMANAGER" --list_installed | grep -E 'platform-tools|platforms;android-(35|36)|build-tools;36.0.0|ndk;27.0.12077973|emulator|system-images;android-35'
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Connect to WireGuard
+        env:
+          WIREGUARD_CONFIG: ${{ secrets.INSTRUMENT_TESTS_WIREGUARD_CONFIG }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          test -n "$WIREGUARD_CONFIG" || {
+            echo "Secret INSTRUMENT_TESTS_WIREGUARD_CONFIG is not configured or is unavailable"
+            if [[ "$GITHUB_EVENT_NAME" == "pull_request" && -n "$PR_HEAD_REPOSITORY" && "$GITHUB_REPOSITORY" != "$PR_HEAD_REPOSITORY" ]]; then
+              echo "Secrets are not available to workflows triggered by pull requests from forks"
+            fi
+            exit 1Expand commentComment on lines R118 to R123
+          }
+          sudo apt-get update
+          sudo apt-get install -y wireguard
+          umask 077
+          printf '%s\n' "$WIREGUARD_CONFIG" | sudo tee /tmp/inji-wg0.conf >/dev/null
+          sudo wg-quick up /tmp/inji-wg0.conf
+          sudo wg show
+
+      - name: Apply configured instrumentation secrets
+        shell: bash
+        env:
+          MIMOTO_HOST: ${{ secrets.MIMOTO_HOST }}
+          VERIFY_HOST: ${{ secrets.VERIFY_HOST }}
+          TRUSTED_VERIFIERS: ${{ secrets.TRUSTED_VERIFIERS }}
+          STAY_PROTECTED_ISSUER_ID: ${{ secrets.STAY_PROTECTED_ISSUER_ID }}
+          STAY_PROTECTED_CREDENTIAL_CONFIGURATION_ID: ${{ secrets.STAY_PROTECTED_CREDENTIAL_CONFIGURATION_ID }}
+          MOCK_ISSUER_ID: ${{ secrets.MOCK_ISSUER_ID }}
+          MOCK_CREDENTIAL_CONFIGURATION_ID: ${{ secrets.MOCK_CREDENTIAL_CONFIGURATION_ID }}
+          MDOC_ISSUER_ID: ${{ secrets.MDOC_ISSUER_ID }}
+          MDOC_CREDENTIAL_CONFIGURATION_ID: ${{ secrets.MDOC_CREDENTIAL_CONFIGURATION_ID }}
+          MOCK_INDIVIDUAL_ID: ${{ secrets.MOCK_INDIVIDUAL_ID }}
+          MDOC_INDIVIDUAL_ID: ${{ secrets.MDOC_INDIVIDUAL_ID }}
+          MOCK_OTP: ${{ secrets.MOCK_OTP }}
+          SUNBIRD_POLICY_NAME: ${{ secrets.SUNBIRD_POLICY_NAME }}
+          SUNBIRD_POLICY_NUMBER: ${{ secrets.SUNBIRD_POLICY_NUMBER }}
+          SUNBIRD_DOB: ${{ secrets.SUNBIRD_DOB }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          env_file = Path('.env')
+          lines = env_file.read_text().splitlines()
+          keys = (
+              'MIMOTO_HOST',
+              'VERIFY_HOST',
+              'TRUSTED_VERIFIERS',
+              'STAY_PROTECTED_ISSUER_ID',
+              'STAY_PROTECTED_CREDENTIAL_CONFIGURATION_ID',
+              'MOCK_ISSUER_ID',
+              'MOCK_CREDENTIAL_CONFIGURATION_ID',
+              'MDOC_ISSUER_ID',
+              'MDOC_CREDENTIAL_CONFIGURATION_ID',
+              'MOCK_INDIVIDUAL_ID',
+              'MDOC_INDIVIDUAL_ID',
+              'MOCK_OTP',
+              'SUNBIRD_POLICY_NAME',
+              'SUNBIRD_POLICY_NUMBER',
+              'SUNBIRD_DOB',
+          )
+          values = {key: os.environ[key] for key in keys if os.environ.get(key)}
+
+          output = []
+          replaced = set()
+          for line in lines:
+              key = line.split('=', 1)[0].strip()
+              if key in values:
+                  output.append(f'{key}={values[key]}')
+                  replaced.add(key)
+              else:
+                  output.append(line)
+          for key, value in values.items():
+              if key not in replaced:
+                  output.append(f'{key}={value}')
+          env_file.write_text('\n'.join(output) + '\n')
+          PY
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run residentapp instrumentation tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: cd android && ./gradlew :app:connectedResidentappDebugAndroidTest
+
+      - name: Disconnect WireGuard
+        if: always()
+        run: |
+          if sudo test -f /tmp/inji-wg0.conf; then
+            sudo wg-quick down /tmp/inji-wg0.conf || true
+          fi
+          sudo rm -f /tmp/inji-wg0.conf
+
+      - name: Upload instrumentation test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-instrumented-test-report-${{ github.sha }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            android/app/build/reports/androidTests/**
+            android/app/build/outputs/androidTest-results/**
+
+      - name: Upload Android test and app APKs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-instrumented-test-apks-${{ github.sha }}
+          if-no-files-found: warn
+          retention-days: 14
+          path: |
+            android/app/build/outputs/apk/residentapp/debug/*.apk
+            android/app/build/outputs/apk/androidTest/residentapp/debug/*.apk
 
 #  sonar-check-on-push:
 #    name: Sonar check
