@@ -17,6 +17,84 @@ on:
     - qa-develop
     - 'release-**'
 
+  workflow_dispatch:
+    inputs:
+      mimoto_host:
+        description: 'Override MIMOTO_HOST (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      verify_host:
+        description: 'Override VERIFY_HOST (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      trusted_verifiers:
+        description: 'Override TRUSTED_VERIFIERS (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      stay_protected_issuer_id:
+        description: 'Override STAY_PROTECTED_ISSUER_ID (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      stay_protected_credential_configuration_id:
+        description: 'Override STAY_PROTECTED_CREDENTIAL_CONFIGURATION_ID (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      mock_issuer_id:
+        description: 'Override MOCK_ISSUER_ID (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      mock_credential_configuration_id:
+        description: 'Override MOCK_CREDENTIAL_CONFIGURATION_ID (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      mdoc_issuer_id:
+        description: 'Override MDOC_ISSUER_ID (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      mdoc_credential_configuration_id:
+        description: 'Override MDOC_CREDENTIAL_CONFIGURATION_ID (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      mock_individual_id:
+        description: 'Override MOCK_INDIVIDUAL_ID (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      mdoc_individual_id:
+        description: 'Override MDOC_INDIVIDUAL_ID (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      mock_otp:
+        description: 'Override MOCK_OTP (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      sunbird_policy_name:
+        description: 'Override SUNBIRD_POLICY_NAME (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      sunbird_policy_number:
+        description: 'Override SUNBIRD_POLICY_NUMBER (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+      sunbird_dob:
+        description: 'Override SUNBIRD_DOB (leave empty to use the repository secret)'
+        required: false
+        default: ''
+        type: string
+
 jobs:
   build-android:
     uses: mosip/kattu/.github/workflows/android-build.yml@v0.0.1
@@ -59,6 +137,7 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_INJI_TEAM }}
         if: failure()
   instrumented-android-tests:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -77,6 +156,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
 
       - name: Locate Android SDK
         shell: bash
@@ -112,13 +192,9 @@ jobs:
       - name: Connect to WireGuard
         env:
           WIREGUARD_CONFIG: ${{ secrets.INSTRUMENT_TESTS_WIREGAURD_CONFIG }}
-          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           test -n "$WIREGUARD_CONFIG" || {
-            echo "Secret INSTRUMENT_TESTS_WIREGUARD_CONFIG is not configured or is unavailable"
-            if [[ "$GITHUB_EVENT_NAME" == "pull_request" && -n "$PR_HEAD_REPOSITORY" && "$GITHUB_REPOSITORY" != "$PR_HEAD_REPOSITORY" ]]; then
-              echo "Secrets are not available to workflows triggered by pull requests from forks"
-            fi
+            echo "Secret INSTRUMENT_TESTS_WIREGAURD_CONFIG is not configured"
             exit 1
           }
           sudo apt-get update
@@ -132,21 +208,21 @@ jobs:
       - name: Apply configured instrumentation secrets
         shell: bash
         env:
-          MIMOTO_HOST: ${{ secrets.MIMOTO_HOST }}
-          VERIFY_HOST: ${{ secrets.VERIFY_HOST }}
-          TRUSTED_VERIFIERS: ${{ secrets.TRUSTED_VERIFIERS }}
-          STAY_PROTECTED_ISSUER_ID: ${{ secrets.STAY_PROTECTED_ISSUER_ID }}
-          STAY_PROTECTED_CREDENTIAL_CONFIGURATION_ID: ${{ secrets.STAY_PROTECTED_CREDENTIAL_CONFIGURATION_ID }}
-          MOCK_ISSUER_ID: ${{ secrets.MOCK_ISSUER_ID }}
-          MOCK_CREDENTIAL_CONFIGURATION_ID: ${{ secrets.MOCK_CREDENTIAL_CONFIGURATION_ID }}
-          MDOC_ISSUER_ID: ${{ secrets.MDOC_ISSUER_ID }}
-          MDOC_CREDENTIAL_CONFIGURATION_ID: ${{ secrets.MDOC_CREDENTIAL_CONFIGURATION_ID }}
-          MOCK_INDIVIDUAL_ID: ${{ secrets.MOCK_INDIVIDUAL_ID }}
-          MDOC_INDIVIDUAL_ID: ${{ secrets.MDOC_INDIVIDUAL_ID }}
-          MOCK_OTP: ${{ secrets.MOCK_OTP }}
-          SUNBIRD_POLICY_NAME: ${{ secrets.SUNBIRD_POLICY_NAME }}
-          SUNBIRD_POLICY_NUMBER: ${{ secrets.SUNBIRD_POLICY_NUMBER }}
-          SUNBIRD_DOB: ${{ secrets.SUNBIRD_DOB }}
+          MIMOTO_HOST: ${{ inputs.mimoto_host || secrets.MIMOTO_HOST }}
+          VERIFY_HOST: ${{ inputs.verify_host || secrets.VERIFY_HOST }}
+          TRUSTED_VERIFIERS: ${{ inputs.trusted_verifiers || secrets.TRUSTED_VERIFIERS }}
+          STAY_PROTECTED_ISSUER_ID: ${{ inputs.stay_protected_issuer_id || secrets.STAY_PROTECTED_ISSUER_ID }}
+          STAY_PROTECTED_CREDENTIAL_CONFIGURATION_ID: ${{ inputs.stay_protected_credential_configuration_id || secrets.STAY_PROTECTED_CREDENTIAL_CONFIGURATION_ID }}
+          MOCK_ISSUER_ID: ${{ inputs.mock_issuer_id || secrets.MOCK_ISSUER_ID }}
+          MOCK_CREDENTIAL_CONFIGURATION_ID: ${{ inputs.mock_credential_configuration_id || secrets.MOCK_CREDENTIAL_CONFIGURATION_ID }}
+          MDOC_ISSUER_ID: ${{ inputs.mdoc_issuer_id || secrets.MDOC_ISSUER_ID }}
+          MDOC_CREDENTIAL_CONFIGURATION_ID: ${{ inputs.mdoc_credential_configuration_id || secrets.MDOC_CREDENTIAL_CONFIGURATION_ID }}
+          MOCK_INDIVIDUAL_ID: ${{ inputs.mock_individual_id || secrets.MOCK_INDIVIDUAL_ID }}
+          MDOC_INDIVIDUAL_ID: ${{ inputs.mdoc_individual_id || secrets.MDOC_INDIVIDUAL_ID }}
+          MOCK_OTP: ${{ inputs.mock_otp || secrets.MOCK_OTP }}
+          SUNBIRD_POLICY_NAME: ${{ inputs.sunbird_policy_name || secrets.SUNBIRD_POLICY_NAME }}
+          SUNBIRD_POLICY_NUMBER: ${{ inputs.sunbird_policy_number || secrets.SUNBIRD_POLICY_NUMBER }}
+          SUNBIRD_DOB: ${{ inputs.sunbird_dob || secrets.SUNBIRD_DOB }}
         run: |
           python3 - <<'PY'
           import os
@@ -172,7 +248,9 @@ jobs:
               'SUNBIRD_DOB',
           )
           values = {key: os.environ[key] for key in keys if os.environ.get(key)}
-
+          unsafe = [key for key, value in values.items() if any(c in value for c in '\\\n\r')]
+          if unsafe:
+              raise SystemExit(f'Secret values contain backslash or newline: {", ".join(unsafe)}')
           output = []
           replaced = set()
           for line in lines:
