@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/inji-openid4vp-ios-swift",
       "state" : {
-        "branch" : "develop",
-        "revision" : "07b73a81deefac2581b94cc91979246a7c967828"
+        "branch" : "release-1.0.x",
+        "revision" : "be55a7db50d3539141afbe393ded12b3259d12c8"
       }
     },
     {
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/inji-vc-renderer-ios-swift",
       "state" : {
-        "branch" : "develop",
-        "revision" : "5673bbabebd116cb9681e343cf1800ac228fc151"
+        "branch" : "release-1.0.x",
+        "revision" : "bc6432ee7f4cb7c767c5678c51183a74bfe002ea"
       }
     },
     {
@@ -96,8 +96,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/inji-vci-client-ios-swift",
       "state" : {
-        "branch" : "develop",
-        "revision" : "f1d70246566d3bdcdeec6f1b28017c3d0689bf42"
+        "branch" : "release-1.0.x",
+        "revision" : "3ceb960d591a247cf0226f6fe1d8c98492069a10"
       }
     },
     {
@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/pixelpass-ios-swift",
       "state" : {
-        "branch" : "develop",
-        "revision" : "b25b3772fc2b35b71100ecd69a5cf007a961b91a"
+        "branch" : "release-1.0.x",
+        "revision" : "7d795d31aa9be89157fe60161eee01380c8cf354"
       }
     },
     {
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/secure-keystore-ios-swift",
       "state" : {
-        "branch" : "develop",
-        "revision" : "321efbb565e0ec68859579fa7fa53174add92c22"
+        "branch" : "release-1.0.x",
+        "revision" : "859165b7ae9e9c6575ba7b14be247097eae5c264"
       }
     },
     {
@@ -195,8 +195,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/tuvali-ios-swift",
       "state" : {
-        "branch" : "develop",
-        "revision" : "50c0fd6e48f8830d51d2b3e6732dcb365ee0023a"
+        "branch" : "release-1.0.x",
+        "revision" : "ca7e0198066d3df685322ce2be7c48b57b8c6ce7"
       }
     },
     {
