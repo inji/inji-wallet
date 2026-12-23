@@ -8,6 +8,7 @@ import inji.pages.*;
 import inji.testcases.BaseTest.AndroidBaseTest;
 import inji.utils.TestDataReader;
 import org.testng.annotations.Test;
+import inji.utils.CredentialRegistryUpdater;
 
 import static org.testng.Assert.*;
 
@@ -31,12 +32,24 @@ public class DownloadVCInvalidThenValidOtpTest extends AndroidBaseTest {
 
     homePage.clickOnNextButtonForInjiTour();
 
-    AddNewCardPage addNewCardPage = homePage.downloadCard();
+    //Updating Credential Registry if enabled in config file
+    CredentialRegistryUpdater.updateCredentialRegistryIfEnabled(homePage);
 
+    // Navigate back
+    homePage.clickOnHomeButton();
+
+    // Home page
+    HomePage refreshedHomePage = new HomePage(getDriver());
+
+    AddNewCardPage addNewCardPage = refreshedHomePage.downloadCard();
     assertTrue(
       addNewCardPage.isAddNewCardPageLoaded(),
       "Verify if add new card page is displayed"
     );
+    assertTrue(addNewCardPage.isIssuerSearchBarDisplayed(),"Verify if search bar is displayed");
+
+    executeStep("Entering search text in search bar",
+      addNewCardPage::searchAndSelectMockIssuer);
 
     ESignetLoginPage esignetLoginPage = executeStep("Download VC via eSignet",
       addNewCardPage::clickOnDownloadViaMockSdJwt);

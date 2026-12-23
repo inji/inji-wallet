@@ -37,4 +37,32 @@ describe('Themes', () => {
     expect(defaultElevation).toBeDefined();
     expect(purpleElevation).toBeDefined();
   });
+
+  // #2761: Android draws these from `elevation`, which iOS ignores, so each
+  // style also needs the shadow* props for iOS to show the same thing.
+  describe.each([
+    ['DefaultTheme', DefaultTheme],
+    ['PurpleTheme', PurpleTheme],
+  ])('%s shadows (same style on Android and iOS)', (_name, theme) => {
+    it('Receive Card / Received Cards box', () => {
+      expect(theme.Styles.receiveCardsContainer).toMatchObject({
+        backgroundColor: '#FFFFFF',
+        elevation: 1,
+        shadowColor: '#000000',
+        shadowOffset: {width: 0, height: 0},
+        shadowOpacity: 0.35,
+        shadowRadius: 1.5,
+      });
+    });
+
+    it('line above the bottom tab bar', () => {
+      expect(theme.BottomTabBarStyle.tabBarStyle).toMatchObject({
+        elevation: 8,
+        shadowColor: '#000000',
+        shadowOffset: {width: 0, height: -1},
+        shadowOpacity: 0.14,
+        shadowRadius: 3,
+      });
+    });
+  });
 });

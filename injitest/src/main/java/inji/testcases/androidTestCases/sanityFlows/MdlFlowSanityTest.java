@@ -8,6 +8,7 @@ import inji.testcases.BaseTest.AndroidBaseTest;
 import inji.utils.InjiWalletUtil;
 import inji.utils.TestDataReader;
 import org.testng.annotations.Test;
+import inji.utils.CredentialRegistryUpdater;
 
 import static org.testng.Assert.assertTrue;
 
@@ -33,9 +34,22 @@ public class MdlFlowSanityTest extends AndroidBaseTest {
 
     //vc download
 
-    AddNewCardPage addNewCardPage = homePage.downloadCard();
+    //Updating Credential Registry if enabled in config file
+    CredentialRegistryUpdater.updateCredentialRegistryIfEnabled(homePage);
+
+    // Navigate back
+    homePage.clickOnHomeButton();
+
+    // Home page
+    HomePage refreshedHomePage = new HomePage(getDriver());
+
+    AddNewCardPage addNewCardPage = refreshedHomePage.downloadCard();
     assertTrue(addNewCardPage.isIssuerDescriptionEsignetDisplayed(),
       "Verify if issuer description  esignet displayed");
+    assertTrue(addNewCardPage.isIssuerSearchBarDisplayed(),"Verify if search bar is displayed");
+
+    executeStep("Entering search text in search bar",
+      addNewCardPage::searchAndSelectMdlIssuer);
 
     MockCertifyLoginPage mockCertifyLoginPage = executeStep("Download VC via eSignet",
       addNewCardPage::clickOnDownloadViaMockCertify);
@@ -63,7 +77,7 @@ public class MdlFlowSanityTest extends AndroidBaseTest {
     pleaseConfirmPopupPage.clickOnConfirmButton();
 
     HistoryPage historyPage = homePage.clickOnHistoryButton();
-    assertTrue(historyPage.verifyHistory(PlatformType.ANDROID),"Verification of ");
+    assertTrue(historyPage.verifyHistory(PlatformType.ANDROID),"Verification of download history");
     assertTrue(historyPage.verifyMockMdlDeleteHistory(PlatformType.ANDROID));
   }
 }

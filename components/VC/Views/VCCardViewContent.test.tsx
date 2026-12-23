@@ -51,7 +51,7 @@ jest.mock('../../../shared/Utils', () => ({
   VCItemContainerFlowType: {VP_SHARE: 'VP_SHARE', OPENID4VP: 'OPENID4VP'},
 }));
 jest.mock('../../../shared/vcVerifier/VcVerifier', () => ({
-  RevocationStatus: {REVOKED: 'REVOKED'},
+  StatusCheckState: {REVOKED: 'REVOKED'},
 }));
 jest.mock('../../../screens/Home/MyVcs/RemoveVcWarningOverlay', () => ({
   RemoveVcWarningOverlay: () => null,

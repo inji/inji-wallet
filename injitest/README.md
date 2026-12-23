@@ -7,7 +7,6 @@ This repository contains the Appium-based mobile UI automation suite for the Inj
 - `src/main/java`: test cases, page objects, driver setup, listeners, runner
 - `src/main/resources/config/injiWallet.properties`: main framework configuration
 - `src/main/resources/DesiredCapabilities.json`: local Appium capabilities
-- `src/main/resources/Uins.json`, `Vids.json`, `AidData.json`: reusable test data pools
 - `testNgXmlFiles`: sanity, regression, prerequisite, and full-suite XML files
 - `androidConfig.yml`, `iosConfig.yml`: BrowserStack SDK config files
 - `Dockerfile`, `entrypoint.sh`: container execution path used in Rancher/containerized runs
@@ -204,20 +203,7 @@ Typical values are:
 
 Note: the current `iosDevice` block in the repository is only a placeholder and should be corrected for a real local iOS run.
 
-## 5. Test data files
-
-Review and update these files based on the environment and test identities you want to use:
-
-- `src/main/resources/Uins.json`
-- `src/main/resources/Vids.json`
-- `src/main/resources/AidData.json`
-- `src/main/resources/Emails.json`
-- `src/main/resources/EmailsDenyPermission.json`
-- `src/main/resources/NoBackupEmails.json`
-
-Also review `src/main/java/inji/utils/TestDataReader.java` if hardcoded values such as name, DOB, id type, email, or phone number need to change.
-
-## 6. Root `application.properties`
+## 5. Root `application.properties`
 
 The root-level `application.properties` is used for the mock SBI/biometric support files and ports bundled with this project. Update it only if your biometric mock setup, ports, certificates, or resource paths differ.
 
@@ -374,4 +360,3 @@ InjiMobileUi-<platform>-<env>-<timestamp>-T-<total>_P-<passed>_S-<skipped>_F-<fa
 3. Update `browserstack_run` based on the execution mode.
 4. For BrowserStack, keep `injiWallet.properties` and `androidConfig.yml` / `iosConfig.yml` aligned.
 5. For local execution, update `DesiredCapabilities.json` and start Appium first.
-6. Ensure `Uins.json`, `Vids.json`, `AidData.json`, and email test data are valid for the target environment.

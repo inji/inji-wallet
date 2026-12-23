@@ -1,6 +1,6 @@
 import {
-  RevocationStatus,
-  RevocationStatusType,
+  StatusCheckState,
+  StatusCheckStateType,
   CredentialStatusResult,
   ErrorResult,
   VerificationSummaryResult,
@@ -25,26 +25,26 @@ describe('shared/vcVerifier/VcVerifier', () => {
     mockGetVerificationSummary.mockReset();
   });
 
-  describe('RevocationStatus', () => {
+  describe('StatusCheckState', () => {
     it('should have TRUE value', () => {
-      expect(RevocationStatus.TRUE).toBe('TRUE');
+      expect(StatusCheckState.TRUE).toBe('TRUE');
     });
 
     it('should have FALSE value', () => {
-      expect(RevocationStatus.FALSE).toBe('FALSE');
+      expect(StatusCheckState.FALSE).toBe('FALSE');
     });
 
     it('should have UNDETERMINED value', () => {
-      expect(RevocationStatus.UNDETERMINED).toBe('UNDETERMINED');
+      expect(StatusCheckState.UNDETERMINED).toBe('UNDETERMINED');
     });
 
     it('should be frozen', () => {
-      expect(Object.isFrozen(RevocationStatus)).toBe(true);
+      expect(Object.isFrozen(StatusCheckState)).toBe(true);
     });
 
     it('should not allow modification', () => {
       expect(() => {
-        (RevocationStatus as any).NEW = 'NEW';
+        (StatusCheckState as any).NEW = 'NEW';
       }).toThrow();
     });
   });
@@ -154,8 +154,8 @@ describe('shared/vcVerifier/VcVerifier', () => {
       expect(summary.verificationStatus).toBe(true);
     });
 
-    it('RevocationStatusType can be any RevocationStatus value', () => {
-      const values: RevocationStatusType[] = ['TRUE', 'FALSE', 'UNDETERMINED'];
+    it('StatusCheckStateType can be any StatusCheckState value', () => {
+      const values: StatusCheckStateType[] = ['TRUE', 'FALSE', 'UNDETERMINED'];
       expect(values).toHaveLength(3);
     });
   });

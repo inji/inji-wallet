@@ -4,6 +4,11 @@ declare module 'react-native-dotenv' {
    */
   export const MIMOTO_HOST: string;
 
+  /** Wallet default for mdocTemplateBaseUrl when Mimoto does not provide it: the folder of mdoc SVG templates. */
+  export const MDOC_SVG_TEMPLATE_BASE_URL: string | undefined;
+  /** Wallet default for mdocTemplates when Mimoto does not provide it: JSON map of docType to SVG file name. */
+  export const MDOC_SVG_TEMPLATES: string | undefined;
+
   /**
    * URL for the Esignet backend server
    */
@@ -44,4 +49,16 @@ declare module 'react-native-dotenv' {
    * Flag for Toggling for Liveness Detection
    */
   export const LIVENESS_DETECTION: string;
+
+  /**
+   * Optional override of the build flavor's Google Cloud project number for Play Integrity
+   * (play_integrity_cloud_project_number in android/app/build.gradle).
+   */
+  export const PLAY_INTEGRITY_CLOUD_PROJECT_NUMBER: string;
+
+  /**
+   * Base URL of the service that registers the wallet device key and issues device proof nonces.
+   * Optional; when blank the wallet sends no device proofs.
+   */
+  export const DEVICE_INTEGRITY_ENDPOINT: string;
 }

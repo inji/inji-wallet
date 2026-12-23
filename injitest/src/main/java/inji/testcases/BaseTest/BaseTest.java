@@ -11,9 +11,9 @@ import java.text.SimpleDateFormat;
 import java.util.Base64;
 import java.util.Date;
 import java.util.function.Supplier;
+
 import inji.annotations.*;
 import inji.utils.testdatamanager.*;
-
 import org.json.JSONObject;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.slf4j.Logger;
@@ -140,7 +140,8 @@ public abstract class BaseTest {
       threadMdlUin.set(mdlUinDetails);
     }
 
-		String reason = result.getMethod().getDescription();
+
+    String reason = result.getMethod().getDescription();
 		if (reason == null || !reason.startsWith("KNOWN_ISSUE::")) {
 			if (getPlatformType() == PlatformType.ANDROID) {
 				DriverManager.getAndroidDriver();
@@ -439,12 +440,12 @@ public abstract class BaseTest {
 		return getsvgWithOutFaceUinDetails() != null ? getsvgWithOutFaceUinDetails().getUin() : null;
 	}
 
-  public Uin getMdlUinDetails() {
+  public Uin getMdlUINDetails(){
     return threadMdlUin.get();
   }
 
-  public String getMdlUIN() {
-    return getMdlUinDetails() != null ? getMdlUinDetails().getUin() : null;
+  public String getMdlUIN(){
+    return getMdlUINDetails() !=null ? getMdlUINDetails().getUin() : null;
   }
 
 	public String getOtp(String email, String phone) {

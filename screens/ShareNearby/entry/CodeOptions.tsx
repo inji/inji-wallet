@@ -1,0 +1,48 @@
+import {Theme} from '../../../components/ui/styleUtils';
+import React from 'react';
+import {useTranslation} from 'react-i18next';
+import {Text} from '../../../components/ui';
+import IdBadge from '../../../assets/shareNearby/id-badge.svg';
+import BluetoothBadge from '../../../assets/shareNearby/bluetooth-badge.svg';
+import {CodeOption} from './CodeOption';
+
+const styles = Theme.ShareNearbyStyles;
+
+export function CodeOptions({
+  hasMdocCredential,
+  onPresent,
+  onReceive,
+}: {
+  hasMdocCredential: boolean;
+  onPresent: () => void;
+  onReceive: () => void;
+}) {
+  const {t} = useTranslation('ShareNearby');
+  return (
+    <>
+      <Text weight="semibold" style={styles.body}>
+        {t('entry.choose')}
+      </Text>
+      <CodeOption
+        title={t('entry.mdocTitle')}
+        badge="mDoc"
+        description={t('entry.mdocDescription')}
+        disabled={!hasMdocCredential}
+        onPress={onPresent}
+        testID="presentMdoc"
+        icon={<IdBadge />}
+      />
+      {!hasMdocCredential && (
+        <Text style={styles.small}>{t('entry.noMdoc')}</Text>
+      )}
+      <CodeOption
+        title={t('entry.bleTitle')}
+        badge="BLE"
+        description={t('entry.bleDescription')}
+        onPress={onReceive}
+        testID="receiveBluetooth"
+        icon={<BluetoothBadge />}
+      />
+    </>
+  );
+}

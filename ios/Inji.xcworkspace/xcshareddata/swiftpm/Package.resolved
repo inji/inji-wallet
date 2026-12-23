@@ -78,8 +78,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/inji-openid4vp-ios-swift",
       "state" : {
-        "revision" : "d8c19266288044ef2583a02552ecea10b14e9711",
-        "version" : "1.0.0-rc.1"
+        "branch" : "release-1.0.x",
+        "revision" : "be55a7db50d3539141afbe393ded12b3259d12c8"
       }
     },
     {
@@ -87,8 +87,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/inji-vc-renderer-ios-swift",
       "state" : {
-        "revision" : "af7e1d9cd8e76051d845a83690c20846daa66f0b",
-        "version" : "1.0.0-rc.1"
+        "branch" : "release-1.0.x",
+        "revision" : "bc6432ee7f4cb7c767c5678c51183a74bfe002ea"
       }
     },
     {
@@ -96,8 +96,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/inji-vci-client-ios-swift",
       "state" : {
-        "revision" : "2fe9e509edcda581f7ae9535fb3fabceda47050a",
-        "version" : "1.0.0-rc.1"
+        "branch" : "release-1.0.x",
+        "revision" : "3ceb960d591a247cf0226f6fe1d8c98492069a10"
       }
     },
     {
@@ -123,8 +123,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/pixelpass-ios-swift",
       "state" : {
-        "revision" : "c444b72ca08bcdf493d32fa93f2493d7800ce019",
-        "version" : "1.0.0-rc.1"
+        "branch" : "release-1.0.x",
+        "revision" : "7d795d31aa9be89157fe60161eee01380c8cf354"
       }
     },
     {
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/secure-keystore-ios-swift",
       "state" : {
-        "revision" : "3ffba1e24495cea7dac5a8fd1b7c2d751bf4600c",
-        "version" : "1.0.0-rc.1"
+        "branch" : "release-1.0.x",
+        "revision" : "859165b7ae9e9c6575ba7b14be247097eae5c264"
       }
     },
     {
@@ -161,6 +161,15 @@
       "state" : {
         "revision" : "a9a5efd40eaf558a2bcd48d64b1d1646be686008",
         "version" : "1.7.1"
+      }
+    },
+    {
+      "identity" : "swift-certificates",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-certificates.git",
+      "state" : {
+        "revision" : "f4cd9e78a1ec209b27e426a5f5c693675f95e75a",
+        "version" : "1.15.0"
       }
     },
     {
@@ -186,8 +195,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/inji/tuvali-ios-swift",
       "state" : {
-        "revision" : "c034b8b42a5fd6a313ea265550b013f69251d6e3",
-        "version" : "1.0.0-rc.1"
+        "branch" : "release-1.0.x",
+        "revision" : "ca7e0198066d3df685322ce2be7c48b57b8c6ce7"
       }
     },
     {

@@ -70,6 +70,7 @@ export interface Typegen0 {
       | 'KEY_INVALIDATE_ERROR'
       | 'RESET_KEY_INVALIDATE_ERROR_DISMISS'
       | 'xstate.init';
+    registerDeviceInBackground: 'ONLINE';
     requestDeviceInfo: 'REQUEST_DEVICE_INFO';
     resetAuthorizationRequest: 'RESET_AUTHORIZATION_REQUEST';
     resetKeyInvalidateError: 'READY' | 'RESET_KEY_INVALIDATE_ERROR_DISMISS';
