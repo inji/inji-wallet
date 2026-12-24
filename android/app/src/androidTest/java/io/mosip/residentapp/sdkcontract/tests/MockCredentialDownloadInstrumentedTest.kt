@@ -46,6 +46,7 @@ class MockCredentialDownloadInstrumentedTest {
         val callbacks = SdkDownloadCallbacks(
           tokenEndpointOverride = runtimeConfig.tokenEndpointProxy,
           clientId = runtimeConfig.clientId,
+          dpopProofGenerator = { nonce -> vciClient.generateTokenDPoPProof(nonce) },
         )
         val authenticator = EsignetWebViewAuthenticator(
           instrumentation = InstrumentationRegistry.getInstrumentation(),

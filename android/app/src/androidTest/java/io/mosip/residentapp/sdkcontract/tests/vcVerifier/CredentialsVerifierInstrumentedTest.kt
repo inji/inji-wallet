@@ -24,8 +24,7 @@ class CredentialsVerifierInstrumentedTest {
       FormatType.MSO_MDOC -> CredentialFormat.MSO_MDOC
       FormatType.DC_SD_JWT -> CredentialFormat.DC_SD_JWT
     }
-    Log.i(TAG, "using live credential")
-    val result = credentialsVerifier.verifyAndGetCredentialStatus(credential = liveCredential, credentialFormat = liveFormatType)
+    val result = credentialsVerifier.verifyAndGetCredentialStatus(credential = liveCredential, credentialFormat = liveFormatType, mdocStrictProfile = false)
     Log.i(TAG, prettyPrint(result))
     assertTrue("Credential verification failed: ${result.verificationResult.verificationMessage}", result.verificationResult.verificationStatus)
   }

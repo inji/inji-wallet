@@ -115,7 +115,7 @@ def envKeyToInstrumentationArg(String envKey) {
 def dotEnv = new Properties()
 def dotEnvFile = file("../../.env")
 if (dotEnvFile.exists()) {
-    dotEnvFile.withInputStream { dotEnv.load(it) }
+  dotEnvFile.withReader('UTF-8') { dotEnv.load(it) }
 }
 
 androidGitVersion {
