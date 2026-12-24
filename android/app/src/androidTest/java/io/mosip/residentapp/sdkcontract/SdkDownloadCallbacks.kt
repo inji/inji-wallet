@@ -59,14 +59,17 @@ class SdkDownloadCallbacks(
             .build()
 
         var attempt = postToken(endpoint, form, tokenRequest.dpopProof)
-
-        if (attempt.code == 400 && attempt.dpopNonce != null && attempt.body.contains(USE_DPOP_NONCE_ERROR)
-        ) {
-            val generator = checkNotNull(dpopProofGenerator) {
+        val requiresNonce = runCatching {
+          JsonParser.parseString(attempt.body).asJsonObject
+            .get("error")?.asString == USE_DPOP_NONCE_ERROR
+        }.getOrDefault(false)
+        if (attempt.code == 400 && attempt.dpopNonce != null && requiresNonce)
+        {
+          val generator = checkNotNull(dpopProofGenerator) {
                 "Server requires a DPoP nonce but no dpopProofGenerator was provided"
-            }
-            val nonceProof = generator(attempt.dpopNonce!!)
-            attempt = postToken(endpoint, form, nonceProof)
+          }
+          val nonceProof = generator(attempt.dpopNonce!!)
+          attempt = postToken(endpoint, form, nonceProof)
         }
 
         check(attempt.code == 200) {
