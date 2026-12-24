@@ -25,12 +25,15 @@ import java.util.concurrent.TimeUnit
 class SdkDownloadCallbacks(
     private val tokenEndpointOverride: String?,
     private val clientId: String,
+    private val dpopProofGenerator: ((String) -> String?)? = null,
 ) {
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
+
+    private class TokenHttpResult(val code: Int, val body: String, val dpopNonce: String?)
 
     //ECCK1
     private val holderEcKey: ECKey = ECKeyGenerator(Curve.P_256)
@@ -55,24 +58,39 @@ class SdkDownloadCallbacks(
             }
             .build()
 
+        var attempt = postToken(endpoint, form, tokenRequest.dpopProof)
+
+        if (attempt.code == 400 && attempt.dpopNonce != null && attempt.body.contains(USE_DPOP_NONCE_ERROR)
+        ) {
+            val generator = checkNotNull(dpopProofGenerator) {
+                "Server requires a DPoP nonce but no dpopProofGenerator was provided"
+            }
+            val nonceProof = generator(attempt.dpopNonce!!)
+            attempt = postToken(endpoint, form, nonceProof)
+        }
+
+        check(attempt.code == 200) {
+            "Token exchange failed: HTTP ${attempt.code} body=${attempt.body}"
+        }
+
+        val json = JsonParser.parseString(attempt.body).asJsonObject
+
+        return TokenResponse(
+            accessToken = json.get("access_token").asString,
+            tokenType = json.get("token_type")?.asString ?: "Bearer",
+            expiresIn = json.get("expires_in")?.asInt,
+            cNonce = json.get("c_nonce")?.asString,
+            cNonceExpiresIn = json.get("c_nonce_expires_in")?.asInt,
+        )
+    }
+
+    private fun postToken(endpoint: String, form: FormBody, dpopProof: String?): TokenHttpResult {
         val builder = Request.Builder().url(endpoint).post(form)
-        tokenRequest.dpopProof?.takeIf { it.isNotBlank() }?.let { builder.addHeader("DPoP", it) }
+        dpopProof?.takeIf { it.isNotBlank() }?.let { builder.addHeader("DPoP", it) }
 
         client.newCall(builder.build()).execute().use { response ->
             val body = response.body?.string().orEmpty()
-            check(response.isSuccessful) {
-              "Token exchange failed: HTTP ${response.code}"
-            }
-
-            val json = JsonParser.parseString(body).asJsonObject
-
-            return TokenResponse(
-                accessToken = json.get("access_token").asString,
-                tokenType = json.get("token_type")?.asString ?: "Bearer",
-                expiresIn = json.get("expires_in")?.asInt,
-                cNonce = json.get("c_nonce")?.asString,
-                cNonceExpiresIn = json.get("c_nonce_expires_in")?.asInt,
-            )
+            return TokenHttpResult(response.code, body, response.header("DPoP-Nonce"))
         }
     }
 
@@ -108,6 +126,7 @@ class SdkDownloadCallbacks(
 
     private companion object {
         const val TAG = "SdkDownloadCallbacks"
+        private const val USE_DPOP_NONCE_ERROR = "use_dpop_nonce"
         const val PROOF_JWT_TYPE = "openid4vci-proof+jwt"
     }
 }
