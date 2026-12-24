@@ -71,7 +71,9 @@ The implementation of this feature involves the following steps:
 
   - **decentralized_identifier** (OR) **did** : The request must be signed with a private key linked to the DID, and the corresponding public key must be retrieved from the DID Document via DID Resolution. The specific key used must be identified using the kid in the JOSE header. All other Verifier metadata must be provided through the client_metadata parameter.
 
-  - **x509_hash** : The client ID is `x509_hash:` followed by the base64url-encoded SHA-256 hash of the DER-encoded leaf certificate of the Verifier. The request must be signed with the private key of that certificate, which is sent first in the `x5c` JOSE header. Its certificate chain must validate to one of the CA certificates configured for the wallet ([details](#4-verifier-trust-anchors-x509_hash)). All other Verifier metadata must be provided through the client_metadata parameter.
+  - **x509_hash** : The client ID is `x509_hash:` followed by the base64url-encoded SHA-256 hash of the DER-encoded leaf certificate of the Verifier. The request must be signed with the private key of that certificate, which is sent first in the `x5c` JOSE header. Its certificate chain must validate to one of the CA certificates configured for the wallet ([details](#4-verifier-trust-anchors-x509_hash-and-x509_san_dns)). All other Verifier metadata must be provided through the client_metadata parameter.
+
+  - **x509_san_dns** : The client ID is `x509_san_dns:` followed by the DNS name of the Verifier. The request must be signed with the private key of the Verifier's leaf certificate, which is sent first in the `x5c` JOSE header and must contain that DNS name as a `dNSName` Subject Alternative Name (case-insensitive, wildcard entries and the Common Name are not matched). Its certificate chain must validate to one of the CA certificates configured for the wallet ([details](#4-verifier-trust-anchors-x509_hash-and-x509_san_dns)). The `response_uri` must use HTTPS and its host must be the same DNS name. All other Verifier metadata must be provided through the client_metadata parameter.
 
 ## Verifiable Credential Format Supported for Sharing:
 
@@ -269,14 +271,14 @@ The configuration includes:
 {
   "response": {
     "openid4vpClientValidation": "true",
-    "openid4vpWalletConfig": "{\"response_types_supported\":[\"vp_token\"],\"vp_formats_supported\":{\"mso_mdoc\":{\"issuerauth_alg_values\":[-7],\"deviceauth_alg_values\":[-7]},\"ldp_vc\":{\"proof_type_values\":[\"Ed25519Signature2020\",\"JsonWebSignature2020\"]},\"dc+sd-jwt\":{\"sd-jwt_alg_values\":[\"EdDSA\",\"ES256\"],\"kb-jwt_alg_values\":[\"ES256\",\"EdDSA\"]},\"vc+sd-jwt\":{\"sd-jwt_alg_values\":[\"EdDSA\",\"ES256\"],\"kb-jwt_alg_values\":[\"ES256\",\"EdDSA\"]}},\"client_id_prefixes_supported\":[\"redirect_uri\",\"decentralized_identifier\",\"pre-registered\",\"x509_hash\"],\"request_object_signing_alg_values_supported\":[\"EdDSA\",\"ES256\"],\"authorization_encryption_alg_values_supported\":[\"ECDH-ES\"],\"authorization_encryption_enc_values_supported\":[\"A256GCM\"],\"presentation_definition_uri_supported\":true}"
+    "openid4vpWalletConfig": "{\"response_types_supported\":[\"vp_token\"],\"vp_formats_supported\":{\"mso_mdoc\":{\"issuerauth_alg_values\":[-7],\"deviceauth_alg_values\":[-7]},\"ldp_vc\":{\"proof_type_values\":[\"Ed25519Signature2020\",\"JsonWebSignature2020\"]},\"dc+sd-jwt\":{\"sd-jwt_alg_values\":[\"EdDSA\",\"ES256\"],\"kb-jwt_alg_values\":[\"ES256\",\"EdDSA\"]},\"vc+sd-jwt\":{\"sd-jwt_alg_values\":[\"EdDSA\",\"ES256\"],\"kb-jwt_alg_values\":[\"ES256\",\"EdDSA\"]}},\"client_id_prefixes_supported\":[\"redirect_uri\",\"decentralized_identifier\",\"pre-registered\",\"x509_hash\",\"x509_san_dns\"],\"request_object_signing_alg_values_supported\":[\"EdDSA\",\"ES256\"],\"authorization_encryption_alg_values_supported\":[\"ECDH-ES\"],\"authorization_encryption_enc_values_supported\":[\"A256GCM\"],\"presentation_definition_uri_supported\":true}"
   }
 }
 ```
 
-### 4. Verifier Trust Anchors (`x509_hash`)
+### 4. Verifier Trust Anchors (`x509_hash` and `x509_san_dns`)
 
-The OpenID4VP library accepts a request from an `x509_hash` verifier only when the certificate chain in its `x5c` header validates to one of the CA certificates the wallet trusts (the trust anchors), and rejects it otherwise.
+The OpenID4VP library accepts a request from an `x509_hash` or `x509_san_dns` verifier only when the certificate chain in its `x5c` header validates to one of the CA certificates the wallet trusts (the trust anchors), and rejects it otherwise.
 
 The wallet retrieves the trust anchors from the Mimoto backend.
 
@@ -284,7 +286,7 @@ The wallet retrieves the trust anchors from the Mimoto backend.
 - **API:** `/v1/mimoto/allProperties`
 - **Property:** `openid4vpVerifierTrustAnchors` (`mosip.inji.openid4vpVerifierTrustAnchors` in inji-config)
 
-The property is a JSON array of CA certificates, each the standard base64 encoding of the DER-encoded certificate, that is, a PEM certificate without its header, footer and line breaks (`openssl x509 -in ca.pem -outform DER | base64 -w 0`). If the property is not available, the wallet trusts no CA and rejects every `x509_hash` verifier.
+The property is a JSON array of CA certificates, each the standard base64 encoding of the DER-encoded certificate, that is, a PEM certificate without its header, footer and line breaks (`openssl x509 -in ca.pem -outform DER | base64 -w 0`). If the property is not available, the wallet trusts no CA and rejects every `x509_hash` and `x509_san_dns` verifier.
 
 #### Sample Response
 
