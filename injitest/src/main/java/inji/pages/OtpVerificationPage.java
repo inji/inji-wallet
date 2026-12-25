@@ -17,7 +17,7 @@ public class OtpVerificationPage extends BasePage {
     private WebElement otpVerificationDescription;
 
     @AndroidFindBy(xpath = "//android.widget.TextView[@resource-id=\"error-banner-message\"]")
-    @iOSXCUITFindBy(accessibility = "otpVerificationError")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name=\"OTP authentication failed. Please try again.\"]")
     private WebElement invalidOtpMessage;
 
     @AndroidFindBy(accessibility = "walletBindingErrorTitle")
@@ -54,6 +54,7 @@ public class OtpVerificationPage extends BasePage {
     private WebElement resendCodeButton;
 
     @AndroidFindBy(xpath = "//android.widget.Button[@resource-id=\"resend_otp\"]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"Resend OTP\"]")
     private WebElement resendCode;
 
     @AndroidFindBy(accessibility = "wait")

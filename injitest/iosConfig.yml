@@ -3,8 +3,8 @@
 # =============================
 # Add your BrowserStack userName and accessKey here or set BROWSERSTACK_USERNAME and
 # BROWSERSTACK_ACCESS_KEY as env variables
-userName:
-accessKey:
+userName: mosiptestautomat_i0twsf
+accessKey: qF9z4m5PABzpksZyhopD
 
 # ======================
 # BrowserStack Reporting
@@ -29,7 +29,7 @@ buildIdentifier: '#${BUILD_NUMBER}' # Supports strings along with either/both ${
 # OR
 # app: 'bs://<app-id>' # App URL returned when uploading the app to BrowserStack manually
 # Visit https://www.browserstack.com/docs/app-automate/appium/set-up-tests/specify-app for more options
-app:  # BrowserStack Sample App
+app: bs://fc301ff6ab4df4ac81841313cd50e5e77a8226dc # BrowserStack Sample App
 
 # =======================================
 # Platforms (Browsers / Devices to test)
@@ -38,8 +38,8 @@ app:  # BrowserStack Sample App
 # Entire list available here -> (https://www.browserstack.com/list-of-browsers-and-platforms/automate)
 platforms:
     - platformName: ios
-      deviceName: iPhone 13 Pro
-      platformVersion: 15
+      deviceName: iPhone 15
+      platformVersion: 26
 
 # =======================
 # Parallels per Platform

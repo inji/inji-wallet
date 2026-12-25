@@ -15,6 +15,8 @@ import org.openqa.selenium.interactions.Sequence;
 
 import java.time.Duration;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 public class IosUtil {
     public static void scrollToElement(AppiumDriver driver, int startX, int startY, int endX, int endY) {
@@ -56,14 +58,41 @@ public class IosUtil {
 
     }
 
-    public static void dragAndDropForIos(AppiumDriver driver, WebElement eleToDrag, WebElement eleTODrop) {
-        IOSTouchAction action = new IOSTouchAction((PerformsTouchActions) driver);
-        action.longPress(LongPressOptions.longPressOptions()
-                        .withElement(ElementOption.element(eleToDrag))
-                        .withDuration(Duration.ofSeconds(1)))
-                .moveTo(ElementOption.element(eleTODrop))
-                .release()
-                .perform();
+    public static void dragAndDropForIos(AppiumDriver driver, WebElement eleToDrag, WebElement eleToDrop) {
+        Point dragLocation = eleToDrag.getLocation();
+        Dimension dragSize = eleToDrag.getSize();
+        Point dropLocation = eleToDrop.getLocation();
+        Dimension dropSize = eleToDrop.getSize();
+
+        int startX = dragLocation.getX() + dragSize.getWidth() - 12;
+        int startY = dragLocation.getY() + dragSize.getHeight() / 2;
+        int endX = dropLocation.getX() + dropSize.getWidth() / 2;
+        int endY = dropLocation.getY() + dropSize.getHeight() / 2;
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("duration", 1.5);
+        params.put("fromX", startX);
+        params.put("fromY", startY);
+        params.put("toX", endX);
+        params.put("toY", endY);
+
+        try {
+            driver.executeScript("mobile: dragFromToForDuration", params);
+        } catch (Exception nativeDragException) {
+            Point start = new Point(startX, startY);
+            Point end = new Point(endX, endY);
+
+            PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger1");
+            Sequence drag = new Sequence(finger, 1)
+                    .addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), start))
+                    .addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()))
+                    .addAction(new Pause(finger, Duration.ofMillis(1200)))
+                    .addAction(finger.createPointerMove(Duration.ofMillis(1200), PointerInput.Origin.viewport(), end))
+                    .addAction(new Pause(finger, Duration.ofMillis(500)))
+                    .addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+
+            driver.perform(Collections.singletonList(drag));
+        }
     }
 
     public static void tapOnElement(AppiumDriver driver, WebElement element) {

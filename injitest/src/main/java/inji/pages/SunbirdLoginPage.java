@@ -193,11 +193,11 @@ public class SunbirdLoginPage extends BasePage {
 	private WebElement continuePopupButton;
 
   @AndroidFindBy(xpath= "//android.view.View[@resource-id=\"language_selection\"]")
-  @iOSXCUITFindBy(xpath = "//*[@id=\"language_selection\"]")
+  @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name=\"English\"]")
   private WebElement languageDropDown;
 
   @AndroidFindBy(xpath = "//android.view.MenuItem[@resource-id=\"en0\"]")
-  @iOSXCUITFindBy(xpath = "//*[@id=\"en0\"]")
+  @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name=\"English\"]")
   private WebElement englishLanguageButton;
 
 	public void clickOnLoginWithKbaButton() {
