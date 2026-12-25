@@ -57,10 +57,12 @@ public class LandFlowSanityTest extends IosBaseTest {
     addNewCardPage.clickOnContinueButtonInSigninPopupIos();
 
     OtpVerificationPage otpVerification = esignetLoginPage.setEnterIdTextBox(getLandUIN());
+    esignetLoginPage.clickOnDoneButton();
     esignetLoginPage.clickOnGetOtpButton();
 
     executeStep("Enter OTP for eSignet verification",
       () -> otpVerification.enterOtpForeSignet(InjiWalletUtil.getOtpForMock(), PlatformType.IOS));
+    esignetLoginPage.clickOnDoneButton();
 
     esignetLoginPage.clickOnVerifyButtonIos();
     addNewCardPage.clickOnDoneButton();

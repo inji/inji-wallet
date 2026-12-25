@@ -100,6 +100,9 @@ public class MockCertifyLoginPage extends BasePage {
 	@iOSXCUITFindBy(accessibility = "tryAgain")
 	private WebElement retryButton;
 
+  @iOSXCUITFindBy(accessibility = "Done")
+  private WebElement doneButton;
+
 	@AndroidFindBy(xpath = "//*[@text=\"Network request failed\"]")
 	@iOSXCUITFindBy(accessibility = "getIdButton")
 	private WebElement networkErrorMesseage;
@@ -170,6 +173,10 @@ public class MockCertifyLoginPage extends BasePage {
 
 	public void clickOnVerifyButtonIos() {
 		click(verifyButton, "Clicking on Verify button (iOS specific)");
+	}
+
+  public void ClickOnDoneButton() {
+		click(doneButton, "Clicking on Done button");
 	}
 
 	public String getInvalidOtpMessage() {

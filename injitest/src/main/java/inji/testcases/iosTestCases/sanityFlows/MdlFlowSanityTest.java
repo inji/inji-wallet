@@ -56,9 +56,11 @@ public class MdlFlowSanityTest extends IosBaseTest {
 
     addNewCardPage.clickOnContinueButtonInSigninPopupIos();
     OtpVerificationPage otpVerification = mockCertifyLoginPage.setEnterIdTextBox(getMdlUIN());
+    mockCertifyLoginPage.ClickOnDoneButton();
     mockCertifyLoginPage.clickOnGetOtpButton();
 
     otpVerification.enterOtpForeSignet(InjiWalletUtil.getOtpForMock(), PlatformType.IOS);
+    mockCertifyLoginPage.ClickOnDoneButton();
     mockCertifyLoginPage.clickOnVerifyButtonIos();
 
     addNewCardPage.clickOnDoneButton();
