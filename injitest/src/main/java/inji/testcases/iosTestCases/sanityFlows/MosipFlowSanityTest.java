@@ -139,5 +139,6 @@ public class MosipFlowSanityTest extends IosBaseTest {
       assertTrue(historyPage.verifyActivationSuccessfulRecordInHistory(getUIN() + " Removed from wallet", PlatformType.IOS));
     }
     assertTrue(historyPage.verifyDeleteHistory(getUIN(), PlatformType.IOS), "Verify if deleted history is displayed");
+    assertTrue(activationSucceeded, "Verify if VC is activated");
   }
 }
