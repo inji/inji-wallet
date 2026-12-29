@@ -43,7 +43,7 @@ public class ESignetLoginPage extends BasePage {
     private WebElement getOtpButton;
 
     @AndroidFindBy(xpath = "//android.widget.Button[@resource-id=\"verify_otp\"]")
-    @iOSXCUITFindBy(accessibility = "Verify")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name=\"Verify\"]")
     private WebElement verifyButton;
 
     @AndroidFindBy(xpath = "//*[contains(@text,'Please enter the 6-digit OTP sent to')]")
@@ -165,6 +165,10 @@ public class ESignetLoginPage extends BasePage {
 
     public boolean isProgressingLogoDisplayed() {
         return redirectingPage.isDisplayed(); // Description can't be added here unless you wrap this in a method.
+    }
+
+    public void clickOnDoneButton() {
+        click(DoneButton, "Click on 'Done' button after entering OTP");
     }
 
     public void clickOnGetOtpButton() {

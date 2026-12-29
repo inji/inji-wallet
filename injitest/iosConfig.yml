@@ -38,8 +38,8 @@ app:  # BrowserStack Sample App
 # Entire list available here -> (https://www.browserstack.com/list-of-browsers-and-platforms/automate)
 platforms:
     - platformName: ios
-      deviceName: iPhone 13 Pro
-      platformVersion: 15
+      deviceName: iPhone 15
+      platformVersion: 26
 
 # =======================
 # Parallels per Platform

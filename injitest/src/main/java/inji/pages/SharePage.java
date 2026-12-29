@@ -122,11 +122,14 @@ public class SharePage extends BasePage {
     }
 
     public void acceptPermissionPopupCameraIos() {
-         if (isIosCameraPermissionAllowFlow()) {
-              click(AllowButtonIos, "Click on Allow Button (iOS)");
-         } else {
+        String platformVersion = InjiWalletConfigManager.getproperty("browserstack_platformVersion");
+        int iOSMajorVersion = Integer.parseInt(platformVersion.trim().split("\\.")[0]);
+
+        if (iOSMajorVersion < 20) {
               click(okButtonIos, "Click on OK Button (iOS)");
-         }
+        } else {
+              click(AllowButtonIos, "Click on Allow Button (iOS)");
+        }
     }
 
     public void denyPermissionPopupBluetooth() {
@@ -206,17 +209,4 @@ public class SharePage extends BasePage {
         return isElementVisible(cameraAccessLostPage, "Check if Camera Access Lost Page is Loaded");
     }
 
-    private boolean isIosCameraPermissionAllowFlow() {
-        String platformVersion = InjiWalletConfigManager.getproperty("browserstack_platformVersion");
-        if (platformVersion == null || platformVersion.trim().isEmpty()) {
-            return false;
-        }
-        try {
-            String majorVersion = platformVersion.split("\\.")[0].trim();
-            return Integer.parseInt(majorVersion) > 16;
-        } catch (NumberFormatException e) {
-          throw new IllegalArgumentException(
-            "Invalid browserstack_platformVersion: " + platformVersion, e);
-        }
-    }
 }

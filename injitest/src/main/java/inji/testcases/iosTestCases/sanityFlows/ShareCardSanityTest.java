@@ -56,10 +56,12 @@ public class ShareCardSanityTest extends IosBaseTest {
     addNewCardPage.clickOnContinueButtonInSigninPopupIos();
 
     OtpVerificationPage otpVerification = esignetLoginPage.setEnterIdTextBox(getMockUIN());
+    esignetLoginPage.clickOnDoneButton();
 
     esignetLoginPage.clickOnGetOtpButton();
     executeStep("Enter OTP for eSignet verification",
       () -> otpVerification.enterOtpForeSignet(InjiWalletUtil.getOtpForMock(), PlatformType.IOS));
+    esignetLoginPage.clickOnDoneButton();
     esignetLoginPage.clickOnVerifyButtonIos();
 
     executeStep("Complete VC download",

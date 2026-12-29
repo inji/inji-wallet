@@ -45,6 +45,21 @@
                    <include name="downloadMosipIdVCWithoutInternet" />
                  </methods>
                </class>
+               <class name="inji.testcases.iosTestCases.sanityFlows.MosipFlowSanityTest">
+                   <methods>
+                        <include name="downloadMosipIdVCAndActivateVCAndDeleteSmoke" />
+                   </methods>
+               </class>
+               <class name="inji.testcases.iosTestCases.sanityFlows.DownloadVCInvalidThenValidOtpTest">
+                 <methods>
+                   <include name="downloadVcInvalidOtpWaitThenValidOtp" />
+                 </methods>
+               </class>
+               <class name="inji.testcases.iosTestCases.sanityFlows.SunbirdFlowSanityTest">
+                 <methods>
+                   <include name="downloadSunbirdVCAndDeleteSmoke" />
+                 </methods>
+               </class>
         </classes>
     </test>
 </suite>
