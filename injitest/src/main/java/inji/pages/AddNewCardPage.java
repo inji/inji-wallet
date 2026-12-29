@@ -9,6 +9,8 @@ import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.WebElement;
 
 public class AddNewCardPage extends BasePage {
+    private static final int ISSUER_SEARCH_KEY_DELAY_MS = 100;
+
 	private static final String mosipIssuer = InjiWalletConfigManager.getproperty("mosip_issuer");
 	private static final String mosipIssuerCredentialType = InjiWalletConfigManager
 			.getproperty("mosip_issuer_credentialType");
@@ -67,7 +69,7 @@ public class AddNewCardPage extends BasePage {
 	private WebElement issuerDescriptionMosip;
 
 	@AndroidFindBy(className = "android.widget.EditText")
-	@iOSXCUITFindBy(accessibility = "issuerSearchBar")
+	@iOSXCUITFindBy(xpath = "//XCUIElementTypeTextField[@name=\"issuerSearchBar\"]")
 	private WebElement issuerSearchBar;
 
 	@AndroidFindBy(accessibility = "issuerHeading-StayProtected")
@@ -291,23 +293,37 @@ public class AddNewCardPage extends BasePage {
 	}
 
 	private void slowTypeInIssuerSearchBar(String text, String stepDesc) {
-		if (isElementVisible(issuerSearchBar)) {
-			issuerSearchBar.clear();
-      issuerSearchBar.sendKeys(text);
-      sleep(1000);
-      if (driver instanceof io.appium.java_client.HidesKeyboard hidesKeyboard) {
-        try {
-          hidesKeyboard.hideKeyboard();
-        } catch (Exception e ) {
-          logStep("Keyboard dismissal failed: " + e.getClass().getSimpleName(), issuerSearchBar);
+        if (isElementVisible(issuerSearchBar)) {
+            if ("iOS".equalsIgnoreCase(String.valueOf(
+                    driver.getCapabilities().getCapability("platformName")))) {
+                issuerSearchBar.clear();
+                for (int offset = 0; offset < text.length();) {
+                    int codePoint = text.codePointAt(offset);
+                    issuerSearchBar.sendKeys(new String(Character.toChars(codePoint)));
+                    sleep(ISSUER_SEARCH_KEY_DELAY_MS);
+                    offset += Character.charCount(codePoint);
+                }
+            } else {
+                issuerSearchBar.clear();
+                issuerSearchBar.sendKeys(text);
+            }
+            if (driver instanceof io.appium.java_client.HidesKeyboard hidesKeyboard) {
+                try {
+                    hidesKeyboard.hideKeyboard();
+                } catch (Exception e) {
+                    logStep("Keyboard dismissal failed: " + e.getClass().getSimpleName(), issuerSearchBar);
+                }
+            }
+            String actualText = issuerSearchBar.getAttribute("value");
+            if (!text.equals(actualText)) {
+                throw new IllegalStateException(
+                        "Search field text mismatch. Expected '" + text + "' but found '" + actualText + "'");
+            }
+            logStep(stepDesc + " - Entered text: '" + actualText + "'", issuerSearchBar);
+        } else {
+            throw new RuntimeException("Element not visible: " + stepDesc);
         }
-      }
-      logStep(stepDesc + " - Entered text: '" + text + "'", issuerSearchBar);
-    } else {
-      throw new RuntimeException("Element not visible: " + stepDesc);
     }
-
-  }
 
 	public void sendTextInIssuerSearchBar(String text) {
 		slowTypeInIssuerSearchBar(text, "Enter text in Issuer search bar: " + text);
